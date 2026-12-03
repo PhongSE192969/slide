@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark" data-transition="glide3d">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Script Harness — Slide Thuyết Trình Hệ Thống AI Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-0: #060913;
+      --bg-1: #0c1224;
+      --surface-1: rgba(17, 25, 46, 0.76);
+      --surface-2: rgba(26, 38, 66, 0.72);
+      --surface-solid: #10182d;
+      --border: rgba(148, 163, 184, 0.17);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --text-1: #f8fafc;
+      --text-2: #cbd5e1;
+      --text-3: #94a3b8;
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --indigo: #818cf8;
+      --indigo-soft: rgba(129, 140, 248, 0.15);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --violet: #c084fc;
+      --violet-soft: rgba(192, 132, 252, 0.14);
+      --code-bg: #070c18;
+      --shadow-card: 0 18px 44px rgba(0, 0, 0, 0.42);
+      --grid-line: rgba(148, 163, 184, 0.045);
+      --spotlight: rgba(56, 189, 248, 0.13);
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-0: #f1f5f9;
+      --bg-1: #ffffff;
+      --surface-1: rgba(255, 255, 255, 0.88);
+      --surface-2: rgba(241, 245, 249, 0.94);
+      --surface-solid: #ffffff;
+      --border: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(2, 132, 199, 0.42);
+      --text-1: #0f172a;
+      --text-2: #334155;
+      --text-3: #64748b;
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.1);
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.1);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.1);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.1);
+      --code-bg: #0f172a;
+      --shadow-card: 0 14px 32px rgba(15, 23, 42, 0.08);
+      --grid-line: rgba(15, 23, 42, 0.04);
+      --spotlight: rgba(2, 132, 199, 0.09);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-0);
+      color: var(--text-1);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============ ANIMATED AURORA & GRID BACKDROP ============ */
+    .deck-backdrop {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.42;
+      pointer-events: none;
+      will-change: transform;
+    }
+    [data-theme="light"] .orb { opacity: 0.22; }
+    .orb-1 {
+      width: 520px; height: 520px;
+      left: -120px; top: -110px;
+      background: radial-gradient(circle, var(--cyan), transparent 70%);
+      animation: floatOrb1 18s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 560px; height: 560px;
+      right: -140px; bottom: -140px;
+      background: radial-gradient(circle, var(--indigo), transparent 70%);
+      animation: floatOrb2 22s ease-in-out infinite alternate;
+    }
+    .orb-3 {
+      width: 380px; height: 380px;
+      left: 42%; top: 28%;
+      background: radial-gradient(circle, var(--emerald), transparent 72%);
+      opacity: 0.2;
+      animation: floatOrb3 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatOrb1 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(110px, 70px, 0) scale(1.14); }
+    }
+    @keyframes floatOrb2 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-120px, -85px, 0) scale(1.12); }
+    }
+    @keyframes floatOrb3 {
+      0% { transform: translate3d(-40px, 20px, 0) scale(0.92); }
+      100% { transform: translate3d(60px, -50px, 0) scale(1.15); }
+    }
+
+    /* ============ PROGRESS BAR ============ */
+    .progress-track {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: rgba(148, 163, 184, 0.14);
+      z-index: 50;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 7.69%;
+      background: linear-gradient(90deg, var(--cyan), var(--indigo), var(--emerald));
+      box-shadow: 0 0 14px var(--cyan);
+      transition: width 0.55s var(--ease-out-expo);
+    }
+
+    /* ============ TOP BAR ============ */
+    .topbar {
+      position: fixed;
+      top: 4px; left: 0; right: 0;
+      height: 54px;
+      padding: 0 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--bg-0) 74%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+    .brand-logo {
+      width: 29px; height: 29px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.4);
+    }
+    .brand-sub {
+      color: var(--text-3);
+      font-weight: 500;
+      font-size: 12px;
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tool-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-1);
+      color: var(--text-2);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.2s, color 0.2s, transform 0.18s var(--ease-spring), background 0.2s;
+    }
+    .tool-btn:hover {
+      border-color: var(--cyan);
+      color: var(--text-1);
+      transform: translateY(-1px);
+    }
+    .tool-btn.active {
+      background: var(--cyan-soft);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--text-3);
+    }
+
+    /* ============ CINEMATIC 3D STAGE & DIRECTIONAL SLIDE TRANSITIONS ============ */
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      perspective: 1500px;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 70px 42px 64px 42px;
+      max-width: 1320px;
+      max-height: 770px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      overflow-y: auto;
+      padding: 6px 6px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform-style: preserve-3d;
+      will-change: transform, opacity, filter;
+      transition:
+        transform 0.68s var(--ease-out-expo),
+        opacity 0.52s var(--ease-out-expo),
+        filter 0.52s var(--ease-out-expo),
+        visibility 0.68s;
+    }
+
+    /* Mode 1: 3D Glide (Default) */
+    [data-transition="glide3d"] .slide.is-before {
+      transform: translate3d(-95px, 0, -110px) rotateY(9deg) scale(0.94);
+      filter: blur(6px);
+    }
+    [data-transition="glide3d"] .slide.is-after {
+      transform: translate3d(95px, 0, -110px) rotateY(-9deg) scale(0.94);
+      filter: blur(6px);
+    }
+
+    /* Mode 2: Zoom Depth */
+    [data-transition="zoom"] .slide.is-before {
+      transform: scale(1.12) translate3d(0, -18px, 60px);
+      filter: blur(8px);
+    }
+    [data-transition="zoom"] .slide.is-after {
+      transform: scale(0.88) translate3d(0, 24px, -90px);
+      filter: blur(8px);
+    }
+
+    /* Mode 3: Flip Card */
+    [data-transition="flip"] .slide.is-before {
+      transform: perspective(1400px) rotateX(14deg) translateY(-55px) scale(0.93);
+      filter: blur(4px);
+    }
+    [data-transition="flip"] .slide.is-after {
+      transform: perspective(1400px) rotateX(-14deg) translateY(55px) scale(0.93);
+      filter: blur(4px);
+    }
+
+    /* Mode 4: Silk Morph */
+    [data-transition="silk"] .slide.is-before {
+      transform: translate3d(-44px, -12px, 0) scale(0.985);
+      filter: blur(5px);
+    }
+    [data-transition="silk"] .slide.is-after {
+      transform: translate3d(44px, 12px, 0) scale(0.985);
+      filter: blur(5px);
+    }
+
+    /* Active Slide State */
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) rotateX(0) rotateY(0) scale(1);
+      filter: blur(0);
+      z-index: 2;
+    }
+
+    /* ============ STAGGERED CASCADE ENTRANCE FOR SLIDE ITEMS ============ */
+    .slide .anim-item {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0) scale(0.982);
+      transition:
+        opacity 0.58s var(--ease-out-expo),
+        transform 0.64s var(--ease-out-expo);
+      transition-delay: 0ms;
+    }
+    .slide.active .anim-item {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition-delay: calc(var(--stagger, 0) * 65ms + 90ms);
+    }
+
+    /* ============ TYPOGRAPHY & SHIMMER HEADINGS ============ */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid color-mix(in srgb, var(--cyan) 34%, transparent);
+      padding: 5px 13px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .slide-head {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slide-title {
+      font-size: clamp(23px, 2.65vw, 37px);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+    }
+    .slide-desc {
+      font-size: clamp(13.5px, 1.12vw, 15.8px);
+      color: var(--text-2);
+      line-height: 1.55;
+      max-width: 980px;
+    }
+    .grad-text {
+      background: linear-gradient(120deg, var(--cyan) 0%, var(--indigo) 45%, var(--emerald) 85%, var(--cyan) 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: textShimmer 7s linear infinite;
+    }
+    @keyframes textShimmer {
+      to { background-position: 220% center; }
+    }
+
+    /* ============ GRIDS & INTERACTIVE SPOTLIGHT CARDS ============ */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 13px; }
+
+    .card {
+      position: relative;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 17px 19px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+      overflow: hidden;
+      transition: transform 0.28s var(--ease-spring), border-color 0.28s, box-shadow 0.28s;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--spotlight), transparent 45%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .card:hover::before { opacity: 1; }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: color-mix(in srgb, var(--cyan) 42%, var(--border));
+    }
+
+    .card.highlight-cyan { border-color: color-mix(in srgb, var(--cyan) 44%, var(--border)); }
+    .card.highlight-emerald { border-color: color-mix(in srgb, var(--emerald) 44%, var(--border)); }
+    .card.highlight-rose { border-color: color-mix(in srgb, var(--rose) 44%, var(--border)); }
+    .card.highlight-amber { border-color: color-mix(in srgb, var(--amber) 48%, var(--border)); }
+    .card.highlight-indigo { border-color: color-mix(in srgb, var(--indigo) 44%, var(--border)); }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      line-height: 1.35;
+      position: relative;
+      z-index: 1;
+    }
+    .card-text {
+      font-size: 13.3px;
+      color: var(--text-2);
+      line-height: 1.54;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ============ TEAM MEMBER SHOWCASE CARDS (SLIDE 02) ============ */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      flex: 1;
+      align-items: stretch;
+    }
+    .member-card {
+      position: relative;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 16px 18px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow: hidden;
+      transition: transform 0.32s var(--ease-spring), border-color 0.3s, box-shadow 0.3s;
+    }
+    .member-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 20%), var(--spotlight), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .member-card:hover::before { opacity: 1; }
+    .member-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      border-color: var(--cyan);
+    }
+    .member-card.is-leader {
+      border-color: color-mix(in srgb, var(--amber) 62%, var(--cyan));
+      background: linear-gradient(165deg, color-mix(in srgb, var(--amber-soft) 65%, var(--surface-1)), var(--surface-1) 55%);
+      box-shadow: 0 20px 48px rgba(251, 191, 36, 0.14), var(--shadow-card);
+    }
+    .avatar-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      padding: 2.5px;
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.25);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .member-card.is-leader .avatar-ring {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b, #38bdf8);
+      box-shadow: 0 10px 28px rgba(251, 191, 36, 0.35);
+    }
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 17.5px;
+      background: var(--surface-solid);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+    }
+    .leader-crown {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(245, 158, 11, 0.14));
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: var(--amber);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.22);
+    }
+    .member-role-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3.5px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+    }
+    .member-name {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--text-1);
+    }
+    .member-id {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid color-mix(in srgb, var(--cyan) 30%, transparent);
+      letter-spacing: 0.03em;
+    }
+    .member-card.is-leader .member-id {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    .member-scope {
+      font-size: 12.2px;
+      color: var(--text-2);
+      line-height: 1.48;
+    }
+
+    /* ============ BADGES, CODE & LISTS ============ */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      width: fit-content;
+      white-space: nowrap;
+    }
+    .badge-cyan { background: var(--cyan-soft); color: var(--cyan); }
+    .badge-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+    .badge-violet { background: var(--violet-soft); color: var(--violet); }
+
+    code, .mono { font-family: var(--font-mono); font-size: 0.9em; }
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      padding: 1.5px 6px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+    }
+
+    .code-box {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-family: var(--font-mono);
+      font-size: 12.2px;
+      line-height: 1.58;
+      overflow-x: auto;
+      position: relative;
+      z-index: 1;
+    }
+    .code-box .cm { color: #64748b; }
+    .code-box .kw { color: #38bdf8; }
+    .code-box .ok { color: #34d399; }
+    .code-box .warn { color: #fbbf24; }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7.5px;
+      font-size: 13.2px;
+      color: var(--text-2);
+      line-height: 1.5;
+      position: relative;
+      z-index: 1;
+    }
+    .bullet-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      margin-top: 6.5px;
+      flex-shrink: 0;
+      background: var(--cyan);
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .kpi-num {
+      font-size: clamp(26px, 2.5vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-label {
+      font-size: 12.3px;
+      color: var(--text-3);
+      font-weight: 600;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+      position: relative;
+      z-index: 1;
+    }
+    .data-table th {
+      text-align: left;
+      padding: 9px 11px;
+      color: var(--text-3);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 9.5px 11px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-2);
+      vertical-align: middle;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    /* Interactive State Machine Nodes */
+    .sm-flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .sm-node {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 9.5px 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-sans);
+      color: var(--text-1);
+      transition: border-color 0.22s, transform 0.2s var(--ease-spring), background 0.22s, box-shadow 0.22s;
+    }
+    .sm-node:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+    }
+    .sm-node.selected {
+      border-color: var(--cyan);
+      background: var(--cyan-soft);
+      box-shadow: 0 0 0 1px var(--cyan), 0 8px 20px rgba(56, 189, 248, 0.16);
+    }
+    .sm-node .sm-code {
+      font-family: var(--font-mono);
+      font-size: 10.8px;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 3px;
+    }
+    .sm-node .sm-name {
+      font-size: 12.2px;
+      color: var(--text-2);
+      font-weight: 600;
+    }
+
+    /* ============ BOTTOM BAR ============ */
+    .bottombar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 52px;
+      padding: 0 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--bg-0) 78%, transparent);
+      border-top: 1px solid var(--border);
+    }
+    .slide-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .slide-dot {
+      width: 8px; height: 8px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(148, 163, 184, 0.3);
+      cursor: pointer;
+      transition: width 0.3s var(--ease-out-expo), background 0.25s, box-shadow 0.25s;
+    }
+    .slide-dot:hover { background: rgba(148, 163, 184, 0.6); }
+    .slide-dot.active {
+      width: 28px;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .counter {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-2);
+      min-width: 66px;
+      text-align: center;
+    }
+
+    /* ============ LASER POINTER ============ */
+    .laser-dot {
+      position: fixed;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 20%, #fb7185 60%, transparent 100%);
+      box-shadow: 0 0 18px 5px rgba(251, 113, 133, 0.85);
+      pointer-events: none;
+      z-index: 999;
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+    body.laser-active { cursor: none; }
+    body.laser-active .laser-dot { display: block; }
+
+    /* ============ NOTES DRAWER & OVERVIEW MODAL ============ */
+    .notes-drawer {
+      position: fixed;
+      left: 28px; right: 28px; bottom: 62px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 14px 18px;
+      z-index: 45;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: none;
+      gap: 8px;
+      flex-direction: column;
+      animation: drawerUp 0.28s var(--ease-out-expo);
+    }
+    @keyframes drawerUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .notes-drawer.open { display: flex; }
+    .notes-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .notes-body {
+      font-size: 13.5px;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(6, 9, 19, 0.88);
+      backdrop-filter: blur(18px);
+      padding: 34px;
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+    }
+    .overview-modal.open { display: flex; }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .overview-item {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-1);
+      font-family: var(--font-sans);
+      transition: border-color 0.2s, transform 0.2s var(--ease-spring);
+    }
+    .overview-item:hover, .overview-item.current {
+      border-color: var(--cyan);
+      transform: translateY(-3px);
+    }
+    .overview-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .overview-title {
+      font-size: 13.8px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 5px;
+    }
+    .overview-sub {
+      font-size: 11.8px;
+      color: var(--text-3);
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2, .grid-3, .grid-4, .grid-5, .team-grid, .sm-flow {
+        grid-template-columns: 1fr;
+      }
+      .slide { inset: 64px 16px 60px 16px; }
+      .brand-sub, .kbd { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated Ambient Background -->
+  <div class="deck-backdrop">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div id="laserDot" class="laser-dot"></div>
+  <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+
+  <!-- Top Navigation Chrome -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">SH</div>
+      <span>YouTube Script Harness</span>
+      <span class="brand-sub">AI Agent Sản Xuất Kịch Bản &amp; Storyboard Video Có Kiểm Chứng</span>
+    </div>
+    <div class="toolbar">
+      <button class="tool-btn" id="btnTransition" title="Đổi hiệu ứng chuyển cảnh giữa các Slide (X)">
+        <span id="transitionLabel">Hiệu ứng: 3D Glide</span> <span class="kbd">X</span>
+      </button>
+      <button class="tool-btn" id="btnLaser" title="Bật/tắt con trỏ Laser thuyết trình (L)">
+        <span>Laser</span> <span class="kbd">L</span>
+      </button>
+      <button class="tool-btn" id="btnOverview" title="Xem toàn bộ 13 slide (G)">
+        <span>Danh mục</span> <span class="kbd">G</span>
+      </button>
+      <button class="tool-btn" id="btnNotes" title="Bật/tắt kịch bản thuyết trình (N)">
+        <span>Lời dẫn</span> <span class="kbd">N</span>
+      </button>
+      <button class="tool-btn" id="btnTheme" title="Đổi giao diện Sáng / Tối (T)">
+        <span id="themeLabel">Sáng</span> <span class="kbd">T</span>
+      </button>
+      <button class="tool-btn" id="btnFullscreen" title="Toàn màn hình (F)">
+        <span>Full</span> <span class="kbd">F</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Presentation Stage -->
+  <main class="stage" id="stage">
+
+    <!-- ==================== SLIDE 01: HERO COVER ==================== -->
+    <section class="slide active" data-title="Trang bìa &amp; Tầm nhìn hệ thống" data-sub="AI Agent Harness sản xuất nội dung video giáo dục có kiểm chứng" data-notes="Xin chào thầy cô và các bạn. Hôm nay nhóm chúng em gồm 5 thành viên do bạn Ngô Hoàng Trường Đạt làm trưởng nhóm xin trình bày dự án YouTube Script Harness — hệ thống AI Agent chạy local giúp sản xuất kịch bản và storyboard video YouTube giáo dục tiếng Việt có kiểm chứng bằng chứng.">
+      <div style="display:flex; flex-direction:column; gap:18px; margin:auto 0;">
+        <div class="anim-item" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <span class="eyebrow">AI Agent Architecture • Content &amp; Video Production</span>
+          <span class="badge badge-amber">★ Nhóm 5 Thành Viên • Trưởng nhóm: Ngô Hoàng Trường Đạt (SE192964)</span>
+          <span class="badge badge-emerald">Node.js 24 Native TypeScript</span>
+        </div>
+
+        <h1 class="anim-item" style="font-size:clamp(34px, 4.2vw, 58px); font-weight:800; line-height:1.1; letter-spacing:-0.03em; max-width:1140px;">
+          YouTube Script <span class="grad-text">Harness</span><br />
+          <span style="font-size:0.6em; font-weight:700; color:var(--text-2);">Hệ thống AI Agent sản xuất Kịch bản &amp; Storyboard Video có Kiểm chứng Bằng chứng</span>
+        </h1>
+
+        <p class="slide-desc anim-item" style="font-size:clamp(15px, 1.25vw, 18px); max-width:950px;">
+          Biến ý tưởng &amp; góc nhìn riêng của Creator (<code class="inline-code">CreatorBrief</code>) thành bộ kịch bản chia cảnh tiếng Việt, ảnh Storyboard 16:9, bảng đối chiếu bằng chứng đa nguồn và metadata YouTube an toàn — được bảo vệ bởi <strong>15 bất biến kỹ thuật</strong> và <strong>2 cổng duyệt bắt buộc của con người</strong>.
+        </p>
+
+        <div class="grid-4" style="margin-top:6px;">
+          <div class="card highlight-cyan anim-item">
+            <span class="badge badge-cyan">Đa tác tử AI (Multi-Role)</span>
+            <div class="kpi-num" style="color:var(--cyan);">5 + 2</div>
+            <div class="kpi-label">5 vai trò DeepSeek LLM + Tavily Search + Gemini 16:9 Visual</div>
+          </div>
+          <div class="card highlight-indigo anim-item">
+            <span class="badge badge-indigo">Kiểm soát tất định</span>
+            <div class="kpi-num" style="color:var(--indigo);">12 &amp; 15</div>
+            <div class="kpi-label">12 trạng thái State Machine &amp; 15 Hard Invariants không thể lách</div>
+          </div>
+          <div class="card highlight-emerald anim-item">
+            <span class="badge badge-emerald">Kiểm thử tự động</span>
+            <div class="kpi-num" style="color:var(--emerald);" data-count="174" data-suffix="+">174+</div>
+            <div class="kpi-label">Unit / Integration / E2E tests chạy 100% Mock offline (0 lỗi TS)</div>
+          </div>
+          <div class="card highlight-amber anim-item">
+            <span class="badge badge-amber">Đa kênh vận hành</span>
+            <div class="kpi-num" style="color:var(--amber);" data-count="3" data-suffix=" Kênh">3 Kênh</div>
+            <div class="kpi-label">Local Web Studio • CLI 15 lệnh • DeepSeek Desktop Plugin</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 02: TEAM MEMBERS INTRODUCTION ==================== -->
+    <section class="slide" data-title="Giới thiệu đội ngũ thực hiện dự án" data-sub="5 thành viên phát triển chuyên sâu từng phân hệ độc lập của YouTube Script Harness" data-notes="Trước khi đi vào bài toán và kiến trúc chi tiết, em xin giới thiệu 5 thành viên của nhóm thực hiện dự án: Trưởng nhóm Ngô Hoàng Trường Đạt (SE192964) phụ trách kiến trúc lõi và máy trạng thái, cùng các bạn Nguyễn Duy Phong (SE192969), Nguyễn Quang Nhật Nam (SE192962), Võ Trung Thành (SE196219) và Dương Quốc Thái (SE192024). Mỗi thành viên sở hữu một phân hệ rõ ràng với bộ test nghiệm thu độc lập.">
+      <div class="slide-head anim-item">
+        <span class="eyebrow" style="color:var(--amber); background:var(--amber-soft); border-color:rgba(251,191,36,0.4);">01 • Đội Ngũ Phát Triển Dự Án (Software Engineering Team)</span>
+        <h2 class="slide-title">Giới Thiệu <span class="grad-text">5 Thành Viên Thực Hiện</span> &amp; Phân Hệ Sở Hữu</h2>
+        <p class="slide-desc">Kiến trúc dự án được thiết kế module hóa chặt chẽ qua các hợp đồng dữ liệu Zod (<code class="inline-code">src/contracts.ts</code>), giúp 5 thành viên phát triển và kiểm thử song song không xung đột.</p>
+      </div>
+
+      <div class="team-grid">
+        <!-- Member 1: Leader -->
+        <div class="member-card is-leader anim-item">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+            <span class="leader-crown">★ Trưởng nhóm</span>
+            <div class="avatar-ring">
+              <div class="avatar-inner" style="color:var(--amber);">TĐ</div>
+            </div>
+            <div class="member-name">Ngô Hoàng Trường Đạt</div>
+            <span class="member-id">SE192964</span>
+          </div>
+          <div class="member-scope">
+            <strong>Workflow &amp; State Machine</strong><br/>
+            Thiết kế Zod Contracts, máy trạng thái 12 bước, lưu phiên nguyên tử <code class="inline-code">RunStore</code> &amp; khóa 2 cổng duyệt.
+          </div>
+        </div>
+
+        <!-- Member 2 -->
+        <div class="member-card anim-item">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+            <span class="member-role-pill">Search &amp; Ingestion</span>
+            <div class="avatar-ring">
+              <div class="avatar-inner" style="color:var(--cyan);">DP</div>
+            </div>
+            <div class="member-name">Nguyễn Duy Phong</div>
+            <span class="member-id">SE192969</span>
+          </div>
+          <div class="member-scope">
+            <strong>Thu thập &amp; Chuẩn hóa Nguồn</strong><br/>
+            Tavily Search Adapter, đọc tài liệu <code class="inline-code">.txt/.md</code>, chuẩn hóa URL &amp; gộp trùng xuất xứ <code class="inline-code">originId</code>.
+          </div>
+        </div>
+
+        <!-- Member 3 -->
+        <div class="member-card anim-item">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+            <span class="member-role-pill">AI &amp; Visual Adapters</span>
+            <div class="avatar-ring" style="background:linear-gradient(135deg, var(--indigo), var(--violet));">
+              <div class="avatar-inner" style="color:var(--indigo);">NN</div>
+            </div>
+            <div class="member-name">Nguyễn Quang Nhật Nam</div>
+            <span class="member-id">SE192962</span>
+          </div>
+          <div class="member-scope">
+            <strong>5 Vai trò LLM &amp; Storyboard</strong><br/>
+            DeepSeek Adapter, hội thoại lấy Brief, lập dàn ý, Writer &amp; sinh ảnh 16:9 bằng Google Gemini API.
+          </div>
+        </div>
+
+        <!-- Member 4 -->
+        <div class="member-card anim-item">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+            <span class="member-role-pill">Verifier &amp; Similarity</span>
+            <div class="avatar-ring" style="background:linear-gradient(135deg, var(--emerald), var(--cyan));">
+              <div class="avatar-inner" style="color:var(--emerald);">TT</div>
+            </div>
+            <div class="member-name">Võ Trung Thành</div>
+            <span class="member-id">SE196219</span>
+          </div>
+          <div class="member-scope">
+            <strong>Kiểm chứng &amp; Chống đạo văn</strong><br/>
+            Xác thực trích dẫn tiếng Việt NFC, chấm mức bằng chứng, so lặp 5-token Jaccard &amp; Benchmark Verifier.
+          </div>
+        </div>
+
+        <!-- Member 5 -->
+        <div class="member-card anim-item">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+            <span class="member-role-pill">CLI, Studio &amp; Export</span>
+            <div class="avatar-ring" style="background:linear-gradient(135deg, var(--violet), var(--rose));">
+              <div class="avatar-inner" style="color:var(--violet);">QT</div>
+            </div>
+            <div class="member-name">Dương Quốc Thái</div>
+            <span class="member-id">SE192024</span>
+          </div>
+          <div class="member-scope">
+            <strong>Đa kênh &amp; Xuất bản bàn giao</strong><br/>
+            CLI 15 lệnh, Local Web Studio, DSH Plugin, xuất đồng bộ 4 file bàn giao &amp; đối chiếu Baseline.
+          </div>
+        </div>
+      </div>
+
+      <div class="card highlight-cyan anim-item" style="padding:12px 18px; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+        <span style="font-size:13px; color:var(--text-2);"><strong>Chuẩn cộng tác nhóm:</strong> Mọi nhánh code đều phải vượt qua <code class="inline-code">npm run typecheck</code> + <code class="inline-code">npm test</code> + <code class="inline-code">npm run doctor</code> trước khi gộp.</span>
+        <span class="badge badge-emerald">100% Thành viên có Test Nghiệm Thu Riêng</span>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 03: PROBLEM STATEMENT ==================== -->
+    <section class="slide" data-title="Bài toán thực tế: 5 tử huyệt khi dùng AI trực tiếp" data-sub="Vì sao chỉ gõ 1 prompt vào ChatGPT/DeepSeek làm hỏng quy trình làm video?" data-notes="Khi một YouTube Creator làm nội dung giáo dục hoặc khoa học mà chỉ ném 1 câu lệnh vào ChatGPT hay DeepSeek, họ liên tục gặp 5 lỗi nghiêm trọng: AI tự bịa con số giật gân ở tiêu đề để câu view, đếm 2 trang báo copy nhau thành 2 nguồn độc lập, làm mất giọng văn cá nhân của kênh, lặp lại nguyên văn các tập video cũ, và nguy hiểm nhất là vô tình làm lộ ghi chú nội bộ ra phần mô tả YouTube công khai.">
+      <div class="slide-head anim-item">
+        <span class="eyebrow" style="color:var(--rose); background:var(--rose-soft); border-color:rgba(251,113,133,0.35);">02 • Bài Toán Thực Tế Trong Sản Xuất Video Bằng AI</span>
+        <h2 class="slide-title">5 “Tử Huyệt” Khi Creator Giao Trắng Kịch Bản Cho ChatGPT / LLM</h2>
+        <p class="slide-desc">Viết kịch bản bằng một prompt đơn lẻ nhanh ở phút đầu nhưng tốn hàng giờ kiểm tra thủ công và tiềm ẩn rủi ro uy tín nghiêm trọng cho kênh nội dung giáo dục.</p>
+      </div>
+
+      <div class="grid-3" style="flex:1; align-content:center;">
+        <div class="card highlight-rose anim-item">
+          <div class="card-title"><span class="badge badge-rose">#1 Ảo giác số liệu</span> Giật tít câu view thiếu nguồn</div>
+          <p class="card-text">AI rất hay tự chèn số liệu bắt mắt vào <code class="inline-code">title</code> (ví dụ: <em>“92% người xem hiểu sai về bầu trời xanh!”</em>) dù trong toàn bộ nguồn tài liệu không hề có con số này.</p>
+        </div>
+
+        <div class="card highlight-rose anim-item">
+          <div class="card-title"><span class="badge badge-rose">#2 Nguồn ảo &amp; Repost</span> Đếm trùng bài báo sao chép</div>
+          <p class="card-text">LLM tự bịa ID/URL trích dẫn hoặc lấy 1 bài gốc NASA cùng 1 trang blog đăng lại y hệt rồi tuyên bố “đã kiểm chứng từ 2 nguồn độc lập”.</p>
+        </div>
+
+        <div class="card highlight-amber anim-item">
+          <div class="card-title"><span class="badge badge-amber">#3 Mất chất Creator</span> Kịch bản khô như đọc Wikipedia</div>
+          <p class="card-text">Nếu viết ngay khi chưa khai thác góc nhìn cá nhân (<code class="inline-code">creatorAngle</code>) và trải nghiệm thật, video mất hoàn toàn bản sắc riêng của người dẫn chuyện.</p>
+        </div>
+
+        <div class="card highlight-amber anim-item">
+          <div class="card-title"><span class="badge badge-amber">#4 Tự đạo văn kênh</span> Lặp lại kịch bản các tập cũ</div>
+          <p class="card-text">Creator làm chuỗi video cùng chủ đề dễ vô tình tái sử dụng các đoạn giải thích đã lên sóng ở tập trước (<code class="inline-code">previousScripts</code>) gây nhàm chán cho khán giả.</p>
+        </div>
+
+        <div class="card highlight-indigo anim-item">
+          <div class="card-title"><span class="badge badge-indigo">#5 Rò rỉ &amp; Lệch bản</span> Lộ tài liệu nội bộ ra công khai</div>
+          <p class="card-text">Ghi chú nghiên cứu riêng (<code class="inline-code">internal</code>) bị dán nhầm vào mô tả YouTube, hoặc sửa lời thoại phút chót nhưng lại xuất bản kèm báo cáo kiểm chứng của bản cũ.</p>
+        </div>
+
+        <div class="card highlight-cyan anim-item" style="justify-content:center; background:linear-gradient(145deg, var(--cyan-soft), var(--indigo-soft));">
+          <div class="card-title" style="color:var(--cyan);">Câu hỏi thiết kế trọng tâm</div>
+          <p class="card-text" style="color:var(--text-1); font-weight:600; font-size:14.2px;">
+            Làm sao tận dụng tốc độ sáng tạo kịch bản &amp; vẽ Storyboard của AI nhưng <strong>khóa chặt 100% tính xác thực bằng Code tất định</strong>?
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 04: CORE SOLUTION ARCHITECTURE ==================== -->
+    <section class="slide" data-title="Giải pháp: Kiến trúc Agent Harness" data-sub="Tách biệt hoàn toàn AI Sáng tạo và Khung kiểm soát TypeScript tất định" data-notes="Giải pháp của nhóm là kiến trúc Agent Harness. Thay vì để LLM tự quyết định bước đi tiếp theo, chúng tôi bọc quanh các mô hình AI một lớp khung điều phối bằng TypeScript và Zod v4. AI làm việc nó giỏi nhất: hội thoại, viết lời thoại, đọc hiểu ngữ nghĩa và vẽ ảnh. Còn Code thuần quyết định 100% luật chơi: kiểm tra schema, xác thực câu trích tiếng Việt NFC, đếm nguồn theo gốc xuất xứ và khóa các cổng duyệt.">
+      <div class="slide-head anim-item">
+        <span class="eyebrow">03 • Triết Lý Kiến Trúc Cốt Lõi</span>
+        <h2 class="slide-title">Kiến Trúc <span class="grad-text">Agent Harness</span>: AI Sáng Tạo — Code Giữ Kỷ Luật</h2>
+        <p class="slide-desc">Hệ thống <strong>không giao quyền điều khiển quy trình cho LLM</strong>. Mọi ranh giới an toàn, chấm điểm bằng chứng và chuyển trạng thái đều do mã nguồn TypeScript kiểm định tất định.</p>
+      </div>
+
+      <div class="grid-2" style="flex:1; align-items:stretch;">
+        <div class="card highlight-indigo anim-item" style="justify-content:space-between;">
+          <div style="display:flex; flex-direction:column; gap:11px;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span class="badge badge-indigo">Tầng Suy Luận &amp; Đa Phương Thức (Probabilistic AI)</span>
+              <code class="inline-code">src/adapters/*</code>
+            </div>
+            <h3 style="font-size:19px; font-weight:800;">Các Mô Hình AI Chuyên Biệt</h3>
+            <ul class="bullet-list">
+              <li><span class="dot" style="background:var(--indigo);"></span><div><strong>DeepSeek LLM (<code class="inline-code">deepseek-chat</code>):</strong> Trò chuyện lấy brief, đặt câu hỏi khai thác góc nhìn, lập dàn ý, viết kịch bản chia cảnh và đối chiếu ngữ nghĩa từng cặp phát biểu – đoạn nguồn.</div></li>
+              <li><span class="dot" style="background:var(--cyan);"></span><div><strong>Tavily Search API:</strong> Thu thập nguồn web công khai từ từ khóa &amp; câu hỏi nghiên cứu (tối đa 3 truy vấn, 8 nguồn, tự động retry 1 lần khi timeout).</div></li>
+              <li><span class="dot" style="background:var(--emerald);"></span><div><strong>Google Gemini Image (<code class="inline-code">gemini-2.5-flash-image</code>):</strong> Sinh ảnh minh họa Storyboard chuẩn 16:9 cho từng cảnh từ <code class="inline-code">visualCue</code> (hỗ trợ cả <code class="inline-code">:generateContent</code> &amp; Imagen <code class="inline-code">:predict</code>).</div></li>
+            </ul>
+          </div>
+          <div class="code-box">
+            <span class="cm">// Mọi Adapter đều có song song Live &amp; Mock tất định</span><br/>
+            <span class="kw">interface</span> ModelAdapter &bull; SearchAdapter &bull; ImageAdapter
+          </div>
+        </div>
+
+        <div class="card highlight-emerald anim-item" style="justify-content:space-between;">
+          <div style="display:flex; flex-direction:column; gap:11px;">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span class="badge badge-emerald">Tầng Khung Kiểm Soát (100% Deterministic Code)</span>
+              <code class="inline-code">workflow + evidence + similarity</code>
+            </div>
+            <h3 style="font-size:19px; font-weight:800;">Lõi Harness Thuần TypeScript + Zod v4</h3>
+            <ul class="bullet-list">
+              <li><span class="dot" style="background:var(--emerald);"></span><div><strong>Cổng kiểm soát cứng:</strong> Thiếu <code class="inline-code">creatorAngle</code> hoặc chưa duyệt dàn ý thì <code class="inline-code">writerCalls === 0</code> tuyệt đối.</div></li>
+              <li><span class="dot" style="background:var(--emerald);"></span><div><strong>Xác thực trích dẫn tiếng Việt NFC:</strong> Kiểm tra ID nguồn tồn tại thật và câu trích khớp nguyên văn tại đúng vị trí khai báo (<code class="inline-code">title</code>, <code class="inline-code">description</code>, <code class="inline-code">scenes.SXX</code>).</div></li>
+              <li><span class="dot" style="background:var(--emerald);"></span><div><strong>Chấm điểm &amp; Chống lặp khách quan:</strong> Gộp nguồn cùng <code class="inline-code">originId</code>, chỉ cộng điểm <code class="inline-code">supports</code>, quét lặp kịch bản cũ bằng <code class="inline-code">5-token Jaccard &ge; 0.60</code>.</div></li>
+              <li><span class="dot" style="background:var(--emerald);"></span><div><strong>Tự phục hồi &amp; Khóa ngân sách:</strong> Tự sửa lỗi kỹ thuật tối đa <strong>2 vòng</strong>, khóa trần <strong>12 model calls/chu kỳ</strong>, lưu snapshot JSON nguyên tử trước khi gọi mạng.</div></li>
+            </ul>
+          </div>
+          <div class="code-box">
+            <span class="ok">✔ Zero Runtime Bloat:</span> Node.js 24 Native TS + Zod v4 + node:test
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 05: 5 AI ROLES + MULTIMODAL PIPELINE ==================== -->
+    <section class="slide" data-title="Phân vai 5 tác tử ngôn ngữ &amp; sinh ảnh Storyboard" data-sub="Tinh chỉnh nhiệt độ (temperature) và ranh giới nhiệm vụ cho từng bước sản xuất content" data-notes="Thay vì dùng một prompt khổng lồ làm mọi thứ, DeepSeekModelAdapter được chia thành 5 vai trò riêng biệt với mức nhiệt độ tối ưu cho từng tác vụ: từ 0.45 khi cần viết lời thoại mượt mà cho đến đúng 0.0 ở bước Verifier để đảm bảo tính nhất quán tuyệt đối khi trích xuất và kiểm chứng phát biểu. Bên cạnh đó, Gemini Image hoạt động độc lập để sinh ảnh storyboard 16:9 mà không tiêu tốn ngân sách 12 lượt gọi của luồng kiểm chứng.">
+      <div class="slide-head anim-item">
+        <span class="eyebrow">04 • Điều Phối Đa Vai Trò (Multi-Role Agent Pipeline)</span>
+        <h2 class="slide-title">5 Vai Trò DeepSeek Chuyên Biệt &amp; Luồng Sinh Storyboard 16:9</h2>
+        <p class="slide-desc">Mỗi vai trò được ép đầu ra JSON chặt chẽ (<code class="inline-code">response_format: json_object</code>), phiên bản hóa prompt (<code class="inline-code">v1.0</code>) và điều chỉnh <code class="inline-code">temperature</code> theo đúng bản chất công việc.</p>
+      </div>
+
+      <div class="grid-5">
+        <div class="card highlight-cyan anim-item">
+          <span class="badge badge-cyan">Role 1 • temp = 0.4</span>
+          <div class="card-title"><code class="mono">chat_brief</code></div>
+          <p class="card-text">Hội thoại tiếng Việt tự nhiên với Creator, trích xuất dần chủ đề, khán giả, thời lượng &amp; góc nhìn vào <code class="inline-code">CreatorBrief</code>.</p>
+        </div>
+
+        <div class="card highlight-cyan anim-item">
+          <span class="badge badge-cyan">Role 2 • temp = 0.2</span>
+          <div class="card-title"><code class="mono">ask_brief</code></div>
+          <p class="card-text">Phát hiện brief thiếu <code class="inline-code">creatorAngle</code> (&lt; 5 ký tự), đặt câu hỏi gợi mở trải nghiệm cá nhân trước khi cho phép chạy tiếp.</p>
+        </div>
+
+        <div class="card highlight-indigo anim-item">
+          <span class="badge badge-indigo">Role 3 • temp = 0.3</span>
+          <div class="card-title"><code class="mono">outline</code></div>
+          <p class="card-text">Lập dàn ý chia cảnh <code class="inline-code">S01..S0N</code> kèm mục tiêu từng cảnh, ước lượng thời lượng và gắn <code class="inline-code">passageIds</code> nguồn có thật.</p>
+        </div>
+
+        <div class="card highlight-violet anim-item">
+          <span class="badge badge-violet">Role 4 • temp = 0.45</span>
+          <div class="card-title"><code class="mono">writer</code></div>
+          <p class="card-text">Viết <code class="inline-code">DraftBundle</code> (tiêu đề, mô tả, lời thoại voice-over, <code class="inline-code">visualCue</code>), tự sửa khi nhận danh sách <code class="inline-code">technicalErrors</code>.</p>
+        </div>
+
+        <div class="card highlight-emerald anim-item">
+          <span class="badge badge-emerald">Role 5 • temp = 0.0</span>
+          <div class="card-title"><code class="mono">verifier</code></div>
+          <p class="card-text">Chạy Batch nhiệt độ 0: quét toàn bộ <code class="inline-code">title</code>, <code class="inline-code">description</code> &amp; <code class="inline-code">narration</code>, gán nhãn <code class="inline-code">supports | partial | unrelated | conflicts</code>.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card anim-item">
+          <div class="card-title"><span class="badge badge-amber">Tavily Search Adapter</span> Thu thập nguồn công khai có rào chắn</div>
+          <p class="card-text">Chỉ sinh tối đa <strong>3 truy vấn</strong> từ <code class="inline-code">topic</code>, <code class="inline-code">researchQuestions</code>, <code class="inline-code">keywords</code> (tuyệt đối không đọc file nội bộ), lấy tối đa <strong>8 nguồn</strong>, chuẩn hóa URL (xóa <code class="inline-code">utm_*</code>, <code class="inline-code">www.</code>) và gộp bài repost trùng nội dung.</p>
+        </div>
+        <div class="card anim-item">
+          <div class="card-title"><span class="badge badge-emerald">Google Gemini Image Adapter</span> Storyboard 16:9 tách biệt kiểm chứng</div>
+          <p class="card-text">Từ <code class="inline-code">DraftScene.visualCue</code>, tự động định tuyến sang <code class="inline-code">:generateContent</code> (<code class="inline-code">gemini-2.5-flash-image</code>) hoặc <code class="inline-code">:predict</code> (<code class="inline-code">imagen-*</code>). Chế độ Mock tạo SVG 1280&times;720 sắc nét để demo không cần mạng.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 06: INTERACTIVE 12-STATE MACHINE ==================== -->
+    <section class="slide" data-title="Máy trạng thái 12 bước &amp; Cổng duyệt Creator" data-sub="Bấm vào từng trạng thái bên dưới để xem quy tắc bảo vệ &amp; khôi phục sự cố" data-notes="Đây là trái tim điều phối của hệ thống trong src/workflow.ts và src/contracts.ts. Khác với bản phác thảo thông thường chỉ có 3 điểm dừng, hệ thống triển khai tường minh 12 trạng thái với bảng chuyển tiếp hợp lệ ALLOWED_TRANSITIONS. Thầy cô và các bạn có thể bấm trực tiếp vào từng ô trạng thái trên slide để xem cách hệ thống chặn nhảy cóc, lưu checkpoint sau khi viết và bảo vệ ngân sách khi gặp lỗi.">
+      <div class="slide-head anim-item">
+        <span class="eyebrow">05 • Máy Trạng Thái Tường Minh (12-State Workflow &amp; Crash Recovery)</span>
+        <h2 class="slide-title">Luồng Điều Phối 12 Trạng Thái &amp; 3 Điểm Chốt Quyền Của Creator</h2>
+        <p class="slide-desc">Bấm vào bất kỳ trạng thái nào bên dưới để xem quy tắc chuyển tiếp (<code class="inline-code">ALLOWED_TRANSITIONS</code>) và cơ chế chống mất dữ liệu tương ứng:</p>
+      </div>
+
+      <div class="sm-flow anim-item" id="smGrid">
+        <button class="sm-node selected" data-sm-title="1. INITIALIZED → Khởi tạo phiên nguyên tử" data-sm-desc="Kiểm tra CreatorBriefSchema và xác thực sự tồn tại của toàn bộ referenceFiles & previousScripts TRƯỚC khi tạo file runs/<runId>.json, ngăn chặn triệt để các phiên mồ côi lỗi đường dẫn.">
+          <span class="sm-code" style="color:var(--text-3);">01 • START</span>
+          <span class="sm-name">INITIALIZED</span>
+        </button>
+        <button class="sm-node" data-sm-title="2. CỔNG 0: AWAITING_BRIEF_ANGLE — Giữ bản sắc riêng Creator" data-sm-desc="Bất biến #1: Nếu thiếu creatorAngle (< 5 ký tự), hệ thống dừng ngay tại đây, sinh câu hỏi gợi mở và đảm bảo writerCalls === 0. Cấm cả lệnh reviseOutline lách qua cổng này.">
+          <span class="sm-code" style="color:var(--amber);">02 • CỔNG 0</span>
+          <span class="sm-name">AWAITING_BRIEF_ANGLE</span>
+        </button>
+        <button class="sm-node" data-sm-title="3. COLLECTING_SOURCES — Thu thập & Gộp xuất xứ nguồn" data-sm-desc="Đọc tài liệu nội bộ (gắn visibility='internal') + gọi Tavily Search (tối đa 3 query, 8 nguồn, retry 1 lần). Nếu search lỗi sau retry -> bật searchStatus='incomplete' để cảnh báo Creator.">
+          <span class="sm-code" style="color:var(--cyan);">03 • INGEST</span>
+          <span class="sm-name">COLLECTING_SOURCES</span>
+        </button>
+        <button class="sm-node" data-sm-title="4. GENERATING_OUTLINE — Lập dàn ý gắn nguồn thật" data-sm-desc="DeepSeek vai trò outline tạo danh sách cảnh S01..S0N, thời lượng dự kiến và tham chiếu passageIds thực tế từ kho nguồn vừa thu thập.">
+          <span class="sm-code" style="color:var(--cyan);">04 • PLAN</span>
+          <span class="sm-name">GENERATING_OUTLINE</span>
+        </button>
+        <button class="sm-node" data-sm-title="5. CỔNG 1: AWAITING_OUTLINE_APPROVAL — Creator duyệt dàn ý" data-sm-desc="Bất biến #2: Tuyệt đối chưa gọi Writer khi Creator chưa duyệt đúng outline.version hiện tại. Creator có thể gọi revise outline bao nhiêu vòng tùy ý.">
+          <span class="sm-code" style="color:var(--amber);">05 • CỔNG 1</span>
+          <span class="sm-name">AWAITING_OUTLINE_APPROVAL</span>
+        </button>
+        <button class="sm-node" data-sm-title="6. WRITING_DRAFT — Viết kịch bản & Tự sửa lỗi kỹ thuật" data-sm-desc="Writer sinh DraftBundle khớp 100% mã cảnh S01..S0N của dàn ý đã duyệt. Nếu sai JSON schema hoặc bịa passageId -> tự động chạy tối đa 2 vòng sửa kỹ thuật.">
+          <span class="sm-code" style="color:var(--indigo);">06 • WRITE</span>
+          <span class="sm-name">WRITING_DRAFT</span>
+        </button>
+        <button class="sm-node" data-sm-title="7. CHECKPOINT: DRAFT_READY_FOR_VERIFICATION — Chống gọi lặp Writer" data-sm-desc="Bất biến #13: Lưu bản nháp hợp lệ xuống đĩa ngay trước khi gọi Verifier. Nếu mất điện/rớt mạng lúc đang kiểm chứng, lệnh resume sẽ đọc lại bản nháp này và chạy thẳng bước VERIFYING (writerCalls giữ nguyên = 1)!">
+          <span class="sm-code" style="color:var(--emerald);">07 • CHECKPOINT</span>
+          <span class="sm-name">DRAFT_READY_FOR_VERIFICATION</span>
+        </button>
+        <button class="sm-node" data-sm-title="8. VERIFYING — Đối chiếu bằng chứng & So lặp kịch bản cũ" data-sm-desc="Verifier (temp=0) trích claim từ cả title, description, narration. Harness kiểm tra trích dẫn NFC, đếm originId hỗ trợ và chạy thuật toán 5-token Jaccard >= 0.60 với kịch bản cũ.">
+          <span class="sm-code" style="color:var(--indigo);">08 • VERIFY</span>
+          <span class="sm-name">VERIFYING</span>
+        </button>
+        <button class="sm-node" data-sm-title="9. CỔNG 2: AWAITING_FINAL_APPROVAL — Xử lý cảnh báo biên tập" data-sm-desc="Hiển thị bảng bằng chứng và 6 nhóm cảnh báo biên tập. Creator chọn sửa lại (revise draft), nạp thêm nguồn (recheck), hoặc ghi rõ lý do chấp nhận trong decisions.json.">
+          <span class="sm-code" style="color:var(--amber);">09 • CỔNG 2</span>
+          <span class="sm-name">AWAITING_FINAL_APPROVAL</span>
+        </button>
+        <button class="sm-node" data-sm-title="10. NEEDS_REPAIR — Phanh an toàn bảo vệ ngân sách API" data-sm-desc="Bất biến #14: Khi quá 2 vòng sửa lỗi kỹ thuật hoặc chạm trần 12 model calls/chu kỳ, phiên dừng an toàn tại đây. Mở lại Web Studio hoặc chạy resume KHÔNG BAO GIỜ tự động gọi tốn thêm tiền API!">
+          <span class="sm-code" style="color:var(--rose);">10 • SAFE STOP</span>
+          <span class="sm-name">NEEDS_REPAIR</span>
+        </button>
+        <button class="sm-node" data-sm-title="11. FINAL_APPROVED — Khóa chữ ký cặp phiên bản & Tập nguồn" data-sm-desc="Bất biến #11: Ghi nhận chữ ký duyệt khớp chính xác (draftVersion, reportVersion, sourcesHash). Mọi lệnh revise hoặc recheck sau đó đều lập tức hủy hiệu lực duyệt cuối này.">
+          <span class="sm-code" style="color:var(--emerald);">11 • LOCKED</span>
+          <span class="sm-name">FINAL_APPROVED</span>
+        </button>
+        <button class="sm-node" data-sm-title="12. EXPORTED — Bàn giao đồng nhất 4 tài liệu & Storyboard" data-sm-desc="Bất biến #15: Kiểm tra đủ điều kiện xuất TRƯỚC khi gọi Gemini sinh ảnh, sau đó ghi nguyên tử đủ 4 file bàn giao phản ánh cùng một cặp phiên bản đã duyệt.">
+          <span class="sm-code" style="color:var(--emerald);">12 • DONE</span>
+          <span class="sm-name">EXPORTED</span>
+        </button>
+      </div>
+
+      <div class="card highlight-cyan anim-item" style="padding:14px 18px;">
+        <div id="smDetailTitle" style="font-weight:700; font-size:15px; color:var(--cyan);">1. INITIALIZED → Khởi tạo phiên nguyên tử</div>
+        <div id="smDetailDesc" class="card-text">Kiểm tra CreatorBriefSchema và xác thực sự tồn tại của toàn bộ referenceFiles &amp; previousScripts TRƯỚC khi tạo file runs/&lt;runId&gt;.json, ngăn chặn triệt để các phiên mồ côi lỗi đường dẫn.</div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 07: EVIDENCE & SIMILARITY ENGINE ==================== -->
+    <section class="slide" data-title="Thuật toán kiểm chứng bằng chứng &amp; chống lặp" data-sub="Đếm xuất xứ originId, chuẩn hóa tiếng Việt NFC và 6 nhóm cảnh báo bắt buộc" data-notes="Slide này giải thích chiều sâu thuật toán bên trong src/evidence/ và src/similarity.ts. Chúng tôi xử lý bài toán đặc thù của tiếng Việt như khác biệt tổ hợp dấu Unicode NFC/NFD hay dấu ngoặc cong/thẳng khi xác thực câu trích dẫn. Đặc biệt, hệ thống còn chặn hành vi lách luật khi AI gắn nhãn nhầm một con số thực tế thành 'quan điểm cá nhân của creator' để trốn kiểm chứng.">
+      <div class="slide-head anim-item">
+        <span class="eyebrow">06 • Động Cơ Kiểm Chứng Sự Thật &amp; Đạo Văn Nội Bộ</span>
+        <h2 class="slide-title">Chấm Điểm Bằng Chứng Tất Định &amp; 6 Cảnh Báo Biên Tập</h2>
+        <p class="slide-desc">Mọi phép đếm nguồn và phát hiện trùng lặp đều chạy bằng thuật toán tất định trong <code class="inline-code">src/evidence/*</code> và <code class="inline-code">src/similarity.ts</code>.</p>
+      </div>
+
+      <div class="grid-2" style="flex:1;">
+        <div class="card highlight-cyan anim-item">
+          <div class="card-title"><span class="badge badge-cyan">Luật Chấm Nguồn</span> Chống ảo giác &amp; thổi phồng số nguồn</div>
+          <ul class="bullet-list">
+            <li><span class="dot"></span><div><strong>Chỉ tính <code class="inline-code">verdict === "supports"</code>:</strong> Các nhãn <code class="inline-code">partial</code>, <code class="inline-code">unrelated</code>, <code class="inline-code">conflicts</code> hoàn toàn không tăng số nguồn hỗ trợ.</div></li>
+            <li><span class="dot"></span><div><strong>Đếm theo gốc xuất xứ (<code class="inline-code">originId</code>):</strong> Chuẩn hóa URL + phát hiện bài đăng lại (<code class="inline-code">5-token Jaccard &ge; 0.85</code>) &rarr; nhiều trang copy chung 1 bài gốc chỉ tính là <strong>1 nguồn</strong>.</div></li>
+            <li><span class="dot"></span><div><strong>Chuẩn hóa trích dẫn tiếng Việt NFC:</strong> <code class="inline-code">containsNormalizedQuote</code> xử lý tổ hợp dấu tiếng Việt &amp; ngoặc cong/thẳng, bắt 100% câu trích bịa đặt mà không báo lỗi giả.</div></li>
+            <li><span class="dot"></span><div><strong>Chống lách luật <code class="inline-code">creator_view</code>:</strong> Hàm <code class="inline-code">reclassifyUngroundedCreatorViews</code> tự động ép mọi phát biểu chứa số liệu lạ giả danh “quan điểm cá nhân” quay về <code class="inline-code">fact</code> để kiểm chứng!</div></li>
+            <li><span class="dot"></span><div><strong>Lưới vét số liệu tiêu đề:</strong> <code class="inline-code">findUncoveredNumericWarnings</code> quét riêng các con số ở <code class="inline-code">title</code>/<code class="inline-code">description</code> nếu model bỏ sót.</div></li>
+          </ul>
+        </div>
+
+        <div class="card highlight-amber anim-item">
+          <div class="card-title"><span class="badge badge-amber">6 Nhóm Cảnh Báo</span> Bắt buộc có Quyết định (<code class="inline-code">decisions.json</code>)</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã Cảnh Báo (<code class="mono">W:...</code>)</th>
+                <th>Điều kiện kích hoạt tự động</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-rose">unverified_claim</span></td>
+                <td>Phát biểu sự thật có <strong>0 nguồn</strong> hỗ trợ hợp lệ</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-rose">conflicting_evidence</span></td>
+                <td>Có ít nhất 1 đoạn nguồn mang verdict <code class="inline-code">conflicts</code></td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-amber">internal_only_evidence</span></td>
+                <td>Phát biểu chỉ dựa vào tài liệu <code class="inline-code">internal</code>, thiếu nguồn công khai</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-amber">unknown_source_origin</span></td>
+                <td>Nguồn hỗ trợ có <code class="inline-code">originId: null</code> chưa rõ gốc xuất bản</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-indigo">search_incomplete</span></td>
+                <td>Truy vấn Tavily timeout/lỗi sau khi đã thử lại 1 lần</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-violet">similarity_overlap</span></td>
+                <td>Đoạn kịch bản trùng tập cũ với <strong>5-token Jaccard &ge; 0.60</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 08: MULTI-LAYER SECURITY ==================== -->
+    <section class="slide" data-title="Bảo mật đa tầng &amp; Cách ly tài liệu nội bộ" data-sub="Chống rò rỉ dữ liệu riêng, chống Prompt Injection và bảo vệ Local Web Studio" data-notes="Không chỉ kiểm chứng nội dung, hệ thống còn được kiểm toán bảo mật sâu qua các tiêu chí SEC-01 và SEC-02. Tài liệu nội bộ của Creator được cách ly tuyệt đối khỏi truy vấn tìm kiếm bên ngoài và khỏi mô tả YouTube công khai. Trên tầng Web Studio và Plugin Desktop, chúng tôi trang bị đầy đủ lớp phòng thủ chống Prompt Injection, DNS Rebinding, CSRF và SSRF đánh cắp API key.">
+      <div class="slide-head anim-item">
+        <span class="eyebrow" style="color:var(--emerald); background:var(--emerald-soft); border-color:rgba(52,211,153,0.35);">07 • An Toàn Thông Tin &amp; Bảo Vệ Tài Sản Nội Bộ (SEC-01 &amp; SEC-02)</span>
+        <h2 class="slide-title">Kiến Trúc Phòng Thủ Đa Tầng Cho Creator &amp; Hệ Thống Local</h2>
+        <p class="slide-desc">Bảo vệ bí mật nghiên cứu nội bộ, khóa ngân sách API và chống tấn công từ dữ liệu web bên ngoài lẫn trình duyệt cục bộ.</p>
+      </div>
+
+      <div class="grid-3" style="flex:1;">
+        <div class="card highlight-emerald anim-item">
+          <span class="badge badge-emerald">Bảo mật dữ liệu Creator (SEC-01)</span>
+          <div class="card-title">Cách ly tuyệt đối nguồn <code class="mono">internal</code></div>
+          <ul class="bullet-list">
+            <li><span class="dot" style="background:var(--emerald);"></span><div>Mọi file trong <code class="inline-code">referenceFiles</code> tự động gắn <code class="inline-code">visibility: "internal"</code>.</div></li>
+            <li><span class="dot" style="background:var(--emerald);"></span><div><strong>Cấm rò sang Search:</strong> Truy vấn gửi lên Tavily không bao giờ đọc nội dung file nội bộ.</div></li>
+            <li><span class="dot" style="background:var(--emerald);"></span><div><strong>Cấm rò khi Xuất bản:</strong> <code class="inline-code">youtube-metadata.md</code> lọc bỏ 100% nguồn <code class="inline-code">internal</code> (chỉ giữ lại trong <code class="inline-code">evidence.md</code> để đối chiếu nội bộ).</div></li>
+          </ul>
+        </div>
+
+        <div class="card highlight-indigo anim-item">
+          <span class="badge badge-indigo">An toàn AI &amp; Prompt (Invariant #10)</span>
+          <div class="card-title">Chống Prompt Injection từ Web</div>
+          <ul class="bullet-list">
+            <li><span class="dot" style="background:var(--indigo);"></span><div>Mọi đoạn văn thu từ internet đều bị đóng khung trong thẻ <code class="inline-code">&lt;UNTRUSTED_SOURCE_PASSAGES&gt;</code> kèm chỉ thị coi là dữ liệu thụ động.</div></li>
+            <li><span class="dot" style="background:var(--indigo);"></span><div>Mã độc văn bản trong trang web không thể tự duyệt cổng hoặc ghi đè trạng thái của <code class="inline-code">ScriptHarnessWorkflow</code>.</div></li>
+            <li><span class="dot" style="background:var(--indigo);"></span><div>Bộ lọc <code class="inline-code">redactSecret</code> tự động che mọi chuỗi khóa API nếu có lỗi HTTP trả về.</div></li>
+          </ul>
+        </div>
+
+        <div class="card highlight-cyan anim-item">
+          <span class="badge badge-cyan">Bảo mật Web &amp; Plugin (SEC-02)</span>
+          <div class="card-title">Chống CSRF, SSRF &amp; Đánh cắp Key</div>
+          <ul class="bullet-list">
+            <li><span class="dot"></span><div><strong>DNS Rebinding &amp; CSRF Guard:</strong> Chỉ nhận kết nối <code class="inline-code">localhost/127.0.0.1</code> cùng cổng và kiểm tra chặt <code class="inline-code">Content-Type: application/json</code>.</div></li>
+            <li><span class="dot"></span><div><strong>Chống SSRF lộ API Key:</strong> Đổi <code class="inline-code">MODEL_BASE_URL</code> sang domain khác bắt buộc nhập lại <code class="inline-code">MODEL_API_KEY</code> và chặn IP mạng nội bộ.</div></li>
+            <li><span class="dot"></span><div><strong>DSH Pre-Execute Hook:</strong> Chặn cứng Agent đọc trộm file <code class="inline-code">.env</code> hoặc sửa tay file <code class="inline-code">runs/*.json</code>.</div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 09: 3 CHANNELS (WEB STUDIO, CLI, DSH PLUGIN) ==================== -->
+    <section class="slide" data-title="Thiết kế Channel-Agnostic: 1 Lõi — 3 Kênh vận hành" data-sub="Local Web Studio chuẩn Gemini UI, CLI 15 lệnh và DeepSeek Harness Desktop Plugin" data-notes="Để phục vụ cả Creator không chuyên lập trình lẫn kỹ sư AI và người dùng ứng dụng Desktop, toàn bộ dự án được thiết kế theo kiến trúc Channel-Agnostic: cả 3 giao diện gồm Local Web Studio, bộ công cụ dòng lệnh CLI và gói Plugin tích hợp trong DeepSeek Harness Desktop đều gọi chung vào đúng một lõi máy trạng thái duy nhất.">
+      <div class="slide-head anim-item">
+        <span class="eyebrow">08 • Trải Nghiệm Đa Kênh (Channel-Agnostic Product)</span>
+        <h2 class="slide-title">1 Lõi Máy Trạng Thái Duy Nhất — 3 Giao Diện Vận Hành Mượt Mà</h2>
+        <p class="slide-desc">Dù thao tác bằng chuột trên trình duyệt, gõ lệnh tự động hóa hay chat trong ứng dụng Desktop, cả 15 bất biến hệ thống đều được bảo toàn đồng nhất.</p>
+      </div>
+
+      <div class="grid-3" style="flex:1;">
+        <div class="card highlight-cyan anim-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-cyan">Kênh 1 • Creator UI</span>
+            <code class="inline-code">npm run web</code>
+          </div>
+          <h3 style="font-size:18px; font-weight:800;">Local Web Studio (<code class="mono">:3456</code>)</h3>
+          <ul class="bullet-list">
+            <li><span class="dot"></span><div>Thiết kế phong cách <strong>Google Gemini Web</strong> (Dark/Light, font <code class="inline-code">Be Vietnam Pro</code>), đạt <strong>0/44 anti-patterns</strong> qua kiểm định <code class="inline-code">fk_detect</code>.</div></li>
+            <li><span class="dot"></span><div>Khung trái Chat lấy Brief tự nhiên + Khung phải <strong>Canvas 5 Tab</strong>: Dàn ý, Kịch bản &amp; Storyboard (Lightbox 16:9), Bằng chứng, Xuất file, Lịch sử.</div></li>
+            <li><span class="dot"></span><div>Theo dõi tiến trình ngầm thời gian thực (từng cảnh Writer đang viết) &amp; quản lý <code class="inline-code">.env</code> an toàn ngay trên giao diện.</div></li>
+          </ul>
+        </div>
+
+        <div class="card highlight-indigo anim-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-indigo">Kênh 2 • Dev &amp; CI/CD</span>
+            <code class="inline-code">script-harness</code>
+          </div>
+          <h3 style="font-size:18px; font-weight:800;">Dòng Lệnh CLI (15 Lệnh)</h3>
+          <ul class="bullet-list">
+            <li><span class="dot" style="background:var(--indigo);"></span><div>Trọn bộ vòng đời: <code class="inline-code">chat</code>, <code class="inline-code">start</code>, <code class="inline-code">answer</code>, <code class="inline-code">approve</code>, <code class="inline-code">revise</code>, <code class="inline-code">recheck</code>, <code class="inline-code">resume</code>, <code class="inline-code">generate-images</code>, <code class="inline-code">export</code>.</div></li>
+            <li><span class="dot" style="background:var(--indigo);"></span><div>Công cụ đo lường khoa học: <code class="inline-code">eval-verifier</code> (chấm Verifier trên bộ nhãn chuẩn) &amp; <code class="inline-code">compare-baseline</code>.</div></li>
+            <li><span class="dot" style="background:var(--indigo);"></span><div>Hỗ trợ cờ <code class="inline-code">--json</code> máy đọc được và lệnh chẩn đoán sức khỏe môi trường <code class="inline-code">doctor</code>.</div></li>
+          </ul>
+        </div>
+
+        <div class="card highlight-emerald anim-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-emerald">Kênh 3 • Native Agent</span>
+            <code class="inline-code">dsh-plugin/</code>
+          </div>
+          <h3 style="font-size:18px; font-weight:800;">DeepSeek Harness Plugin</h3>
+          <ul class="bullet-list">
+            <li><span class="dot" style="background:var(--emerald);"></span><div>Đóng gói chuẩn <strong>Cordis Native Bundle</strong> import trực tiếp vào ứng dụng <strong>DeepSeek Harness Desktop</strong>.</div></li>
+            <li><span class="dot" style="background:var(--emerald);"></span><div>Bổ sung Mode riêng <strong>YouTube Script Harness</strong> với <strong>9 công cụ <code class="inline-code">ysh_*</code></strong> điều phối bằng ngôn ngữ tự nhiên.</div></li>
+            <li><span class="dot" style="background:var(--emerald);"></span><div>Preset quyền <em>read-only</em> kết hợp Guardrail chặn sửa lậu file trạng thái phiên.</div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: 4 SYNCHRONIZED DELIVERABLES ==================== -->
+    <section class="slide" data-title="Bộ 4 tài liệu bàn giao &amp; Ảnh Storyboard 16:9" data-sub="Đồng bộ tuyệt đối phiên bản (draftVersion, reportVersion) khi xuất bản" data-notes="Sau khi Creator vượt qua đủ 2 cổng duyệt và xử lý xong các cảnh báo biên tập, lệnh export sẽ tạo ra trọn bộ 4 tài liệu bàn giao chuẩn sản xuất video chuyên nghiệp cùng thư mục ảnh Storyboard 16:9. Bất biến số 15 đảm bảo cả 4 file luôn phản ánh cùng một cặp phiên bản bản nháp và báo cáo kiểm chứng.">
+      <div class="slide-head anim-item">
+        <span class="eyebrow">09 • Đầu Ra Sản Xuất Thực Chiến (Invariant #15)</span>
+        <h2 class="slide-title">Trọn Bộ 4 File Bàn Giao Đồng Nhất Phiên Bản + Storyboard 16:9</h2>
+        <p class="slide-desc">Sẵn sàng chuyển thẳng sang khâu thu âm Voice-over, dựng hình Editor và đăng tải lên kênh YouTube.</p>
+      </div>
+
+      <div class="grid-2" style="flex:1;">
+        <div class="card highlight-cyan anim-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-cyan">1 • Kịch bản &amp; Hình ảnh</span>
+            <code class="inline-code">script.md + images/SXX.png</code>
+          </div>
+          <p class="card-text">Kịch bản tiếng Việt chia theo từng cảnh (<code class="inline-code">S01..S0N</code>), ghi rõ thời lượng giây, lời thoại đọc voice-over tự nhiên, chỉ dẫn hình ảnh (<code class="inline-code">visualCue</code>) và nhúng trực tiếp ảnh minh họa Storyboard 16:9 do Gemini tạo.</p>
+        </div>
+
+        <div class="card highlight-indigo anim-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-indigo">2 • Hồ sơ đối chiếu sự thật</span>
+            <code class="inline-code">evidence.md</code>
+          </div>
+          <p class="card-text">Bảng kiểm chứng chi tiết từng phát biểu phân 3 mức (<code class="inline-code">2+ nguồn</code>, <code class="inline-code">1 nguồn</code>, <code class="inline-code">chưa tìm thấy nguồn</code>), cờ mâu thuẫn <code class="inline-code">conflicts</code>, kết quả quét trùng kịch bản cũ và hiển thị rõ nhãn <code class="inline-code">[internal]</code> cho tài liệu nội bộ.</p>
+        </div>
+
+        <div class="card highlight-emerald anim-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-emerald">3 • Đóng gói đăng tải an toàn</span>
+            <code class="inline-code">youtube-metadata.md</code>
+          </div>
+          <p class="card-text">Tiêu đề đã sạch lỗi giật tít, đoạn mô tả video chuẩn SEO, danh sách mốc thời gian (Chapters/Timestamps) tính tự động theo từng cảnh và <strong>danh sách nguồn tham khảo chỉ chứa 100% nguồn <code class="inline-code">public</code> đã gộp trùng</strong>.</p>
+        </div>
+
+        <div class="card highlight-amber anim-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-amber">4 • Kiểm toán máy đọc được</span>
+            <code class="inline-code">run-report.json</code>
+          </div>
+          <p class="card-text">Lưu vết toàn bộ lịch sử phiên bản dàn ý/kịch bản/báo cáo, số lượt gọi model trong ngân sách, danh sách <code class="inline-code">decisions</code> có lý do của Creator và dấu thời gian phê duyệt ở từng cổng.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11: INTERACTIVE CASE STUDY & BENCHMARK ==================== -->
+    <section class="slide" data-title="Case Study thực nghiệm: Trước vs Sau Harness" data-sub="Chủ đề 'Vì sao bầu trời có màu xanh?' — Bắt lỗi tiêu đề 92% và đoạn lặp kịch bản cũ" data-notes="Hãy xem kết quả thực tế khi chạy lệnh compare-baseline trên chủ đề 'Vì sao bầu trời có màu xanh?'. Ở bản nháp viết trực tiếp ban đầu (v1), AI gài con số '92% người xem hiểu sai' vào tiêu đề mà không có nguồn, đồng thời cảnh S02 lặp lại nội dung tập video cũ. Hệ thống lập tức chặn duyệt cuối, chỉ rõ vị trí từng lỗi để Creator yêu cầu sửa sang bản v2 sạch 100% lỗi trước khi xuất bản.">
+      <div class="slide-head anim-item">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <span class="eyebrow">10 • Thực Nghiệm Đối Chiếu (<code class="mono">compare-baseline</code>)</span>
+          <div style="display:flex; gap:8px;">
+            <button class="tool-btn active" id="btnCaseBefore" type="button">Xem Bản Nháp Đầu (v1 - Bị chặn)</button>
+            <button class="tool-btn" id="btnCaseAfter" type="button">Xem Sau Khi Qua Harness (v2 - Đạt chuẩn)</button>
+          </div>
+        </div>
+        <h2 class="slide-title">Case Study: <em>“Vì Sao Bầu Trời Có Màu Xanh?”</em></h2>
+      </div>
+
+      <div class="grid-2" style="flex:1; align-items:stretch;">
+        <div class="card highlight-rose anim-item" id="caseSpotlightCard">
+          <span class="badge badge-rose" id="caseBadge">Trạng thái v1: BỊ CHẶN TẠI CỔNG 2 (2 Cảnh báo mở)</span>
+          <h3 id="caseHeading" style="font-size:18px; font-weight:800;">Phát hiện tự động bởi Verifier &amp; Similarity Engine:</h3>
+          <ul class="bullet-list" id="caseList">
+            <li><span class="dot" style="background:var(--rose);"></span><div><strong>Bắt lỗi giật tít ở <code class="inline-code">title</code>:</strong> Phát hiện câu <em>“92% người xem hiểu sai vì sao bầu trời màu xanh”</em> có <strong>0 nguồn hỗ trợ</strong> &rarr; gắn cờ <code class="inline-code">W:unverified_claim</code>.</div></li>
+            <li><span class="dot" style="background:var(--amber);"></span><div><strong>Bắt lỗi trùng tập cũ ở <code class="inline-code">S02</code>:</strong> Đoạn giải thích tán xạ ánh sáng khớp với file <code class="inline-code">old-light-scattering.md</code> (<code class="inline-code">Jaccard &ge; 0.60</code>) &rarr; gắn cờ <code class="inline-code">W:similarity_overlap</code>.</div></li>
+            <li><span class="dot" style="background:var(--cyan);"></span><div><strong>Gộp nguồn thông minh:</strong> Bài gốc NASA Science + bài báo đăng lại cùng <code class="inline-code">originId</code> chỉ tính <strong>1 nguồn</strong>; cộng thêm NOAA GML = <strong>2 nguồn hỗ trợ</strong>; bài blog chụp ảnh (<code class="inline-code">unrelated</code>) = <strong>+0</strong>.</div></li>
+          </ul>
+          <div class="code-box" id="caseCmd">
+            <span class="warn">$ approve &lt;id&gt; final --decisions decisions-partial.json</span><br/>
+            ✖ Chặn duyệt cuối: Còn cảnh báo chưa có quyết định hợp lệ!
+          </div>
+        </div>
+
+        <div class="card highlight-emerald anim-item">
+          <div class="card-title">Bảng Đo Lường Định Lượng: Viết Trực Tiếp vs Qua Harness</div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Chỉ số kiểm định</th>
+                <th>Trực tiếp (v1)</th>
+                <th>Sau Harness (v2)</th>
+                <th>Cải thiện</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Phát biểu sự thật có nguồn hỗ trợ</td>
+                <td>3 / 4 (75%)</td>
+                <td><strong style="color:var(--emerald);">3 / 3 (100%)</strong></td>
+                <td><span class="badge badge-emerald">Đạt 100%</span></td>
+              </tr>
+              <tr>
+                <td>Phát biểu đạt chuẩn 2+ nguồn độc lập</td>
+                <td>1</td>
+                <td><strong>1</strong></td>
+                <td><span class="badge badge-cyan">Giữ vững</span></td>
+              </tr>
+              <tr>
+                <td>Số liệu / phát biểu thiếu bằng chứng</td>
+                <td style="color:var(--rose); font-weight:700;">1 (ở Title)</td>
+                <td style="color:var(--emerald); font-weight:700;">0</td>
+                <td><span class="badge badge-emerald">-100% lỗi</span></td>
+              </tr>
+              <tr>
+                <td>Đoạn trùng lặp với kịch bản cũ</td>
+                <td style="color:var(--amber); font-weight:700;">1 (Cảnh S02)</td>
+                <td style="color:var(--emerald); font-weight:700;">0</td>
+                <td><span class="badge badge-emerald">-100% lặp</span></td>
+              </tr>
+              <tr>
+                <td>Rò rỉ tài liệu <code class="inline-code">internal</code> ra Metadata</td>
+                <td>Có nguy cơ</td>
+                <td style="color:var(--emerald); font-weight:700;">0 tuyệt đối</td>
+                <td><span class="badge badge-emerald">An toàn</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12: ENGINEERING RIGOR & TEAM ACCEPTANCE MATRIX ==================== -->
+    <section class="slide" data-title="Chất lượng kỹ thuật, Kiểm thử &amp; Ma trận nghiệm thu nhóm" data-sub="174+ test tự động, 18/18 tiêu chí nghiệm thu PASS và đạt 12/12 điểm Rubric" data-notes="Về mặt kỹ thuật phần mềm, toàn bộ kho mã chạy trực tiếp trên Node.js 24 với cờ erasableSyntaxOnly nghiêm ngặt, chỉ phụ thuộc duy nhất thư viện Zod v4. Dự án có hơn 174 bài test tự động chạy hoàn toàn offline trong vài giây, vượt qua toàn bộ 18 trên 18 tiêu chí nghiệm thu và đạt tuyệt đối 12/12 điểm theo Rubric đánh giá Agent Harness.">
+      <div class="slide-head anim-item">
+        <span class="eyebrow">11 • Kỷ Luật Kỹ Thuật &amp; Nghiệm Thu Chất Lượng</span>
+        <h2 class="slide-title">Kiểm Chứng Bằng Con Số: 18/18 Tiêu Chí PASS &amp; 12/12 Điểm Rubric</h2>
+      </div>
+
+      <div class="grid-4">
+        <div class="card highlight-emerald anim-item">
+          <div class="kpi-num" style="color:var(--emerald);">18 / 18</div>
+          <div class="kpi-label">Hạng mục <code class="inline-code">feature_list.json</code> (<code class="inline-code">AC-01..14</code>, <code class="inline-code">SEC</code>, <code class="inline-code">WEB</code>, <code class="inline-code">DSH</code>) PASS 100%</div>
+        </div>
+        <div class="card highlight-cyan anim-item">
+          <div class="kpi-num" style="color:var(--cyan);" data-count="174" data-suffix="+">174+</div>
+          <div class="kpi-label">Unit, Security Audit &amp; E2E Tests chạy chế độ <code class="inline-code">mock</code> không tốn phí API</div>
+        </div>
+        <div class="card highlight-indigo anim-item">
+          <div class="kpi-num" style="color:var(--indigo);">0 / 44</div>
+          <div class="kpi-label">Lỗi giao diện trên công cụ kiểm định <code class="inline-code">fk_detect</code> cho <code class="inline-code">src/web/ui.html</code></div>
+        </div>
+        <div class="card highlight-amber anim-item">
+          <div class="kpi-num" style="color:var(--amber);">12 / 12</div>
+          <div class="kpi-label">Điểm tuyệt đối Rubric Evaluator (Đúng đắn, Tin cậy, Bảo trì, Bàn giao)</div>
+        </div>
+      </div>
+
+      <div class="card anim-item" style="flex:1; justify-content:center;">
+        <div class="card-title">Ma Trận Nghiệm Thu Độc Lập Của 5 Thành Viên (<code class="inline-code">tests/acceptance.test.ts</code>)</div>
+        <div class="grid-5" style="margin-top:4px;">
+          <div style="padding:10px; border-radius:11px; background:var(--surface-2); border:1px solid rgba(251,191,36,0.35);">
+            <span class="badge badge-amber">★ SE192964</span>
+            <div style="font-weight:700; font-size:12.8px; margin:6px 0 3px;">Ngô Hoàng Trường Đạt</div>
+            <div style="font-size:11.6px; color:var(--text-3);">Case 2, 10, 11, 12, 13 • State Machine &amp; Atomic Store</div>
+          </div>
+          <div style="padding:10px; border-radius:11px; background:var(--surface-2); border:1px solid var(--border);">
+            <span class="badge badge-cyan">SE192969</span>
+            <div style="font-weight:700; font-size:12.8px; margin:6px 0 3px;">Nguyễn Duy Phong</div>
+            <div style="font-size:11.6px; color:var(--text-3);">Case 3, 5 • Tavily Search, Ingestion &amp; <code class="mono">originId</code></div>
+          </div>
+          <div style="padding:10px; border-radius:11px; background:var(--surface-2); border:1px solid var(--border);">
+            <span class="badge badge-indigo">SE192962</span>
+            <div style="font-weight:700; font-size:12.8px; margin:6px 0 3px;">Nguyễn Quang Nhật Nam</div>
+            <div style="font-size:11.6px; color:var(--text-3);">Case 1, 8 • DeepSeek 5 Roles &amp; Gemini Image 16:9</div>
+          </div>
+          <div style="padding:10px; border-radius:11px; background:var(--surface-2); border:1px solid var(--border);">
+            <span class="badge badge-emerald">SE196219</span>
+            <div style="font-weight:700; font-size:12.8px; margin:6px 0 3px;">Võ Trung Thành</div>
+            <div style="font-size:11.6px; color:var(--text-3);">Case 4, 6, 7 • Evidence NFC, Jaccard &amp; Eval Gold</div>
+          </div>
+          <div style="padding:10px; border-radius:11px; background:var(--surface-2); border:1px solid var(--border);">
+            <span class="badge badge-violet">SE192024</span>
+            <div style="font-weight:700; font-size:12.8px; margin:6px 0 3px;">Dương Quốc Thái</div>
+            <div style="font-size:11.6px; color:var(--text-3);">Case 9, 14 + WEB/DSH • CLI, Studio &amp; 4-File Export</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 13: ROADMAP & LIVE DEMO CTA ==================== -->
+    <section class="slide" data-title="Lộ trình phát triển (Roadmap) &amp; Trình diễn trực tiếp" data-sub="Hướng mở rộng sang dựng video tự động và câu lệnh chạy Demo ngay trong 30 giây" data-notes="Ở giai đoạn tiếp theo sau MVP, nhờ lõi workflow và 3 interface Adapter hoàn toàn độc lập, hệ thống có thể mở rộng thẳng sang ước lượng tốc độ đọc tiếng Việt để xuất phụ đề SRT và timeline dựng video cho Premiere hoặc CapCut, cũng như bổ sung Semantic Embedding tiếng Việt. Ngay bây giờ, nhóm chúng em xin phép chuyển sang phần Demo trực tiếp. Cảm ơn thầy cô và các bạn đã lắng nghe!">
+      <div class="slide-head anim-item">
+        <span class="eyebrow">12 • Lộ Trình Mở Rộng &amp; Demo Trực Tiếp</span>
+        <h2 class="slide-title">Từ Kịch Bản Có Kiểm Chứng Đến <span class="grad-text">Dây Chuyền Video Bán Tự Động</span></h2>
+        <p class="slide-desc">Giữ nguyên lõi 15 bất biến, mở rộng thêm chiều sâu ngữ nghĩa tiếng Việt và xuất trực tiếp sang phần mềm dựng phim.</p>
+      </div>
+
+      <div class="grid-2" style="flex:1; align-items:stretch;">
+        <div class="card highlight-indigo anim-item">
+          <div class="card-title"><span class="badge badge-indigo">Post-MVP Roadmap</span> 4 Hướng phát triển tiếp theo</div>
+          <ul class="bullet-list">
+            <li><span class="dot" style="background:var(--indigo);"></span><div><strong>1. Video Timeline &amp; Voice-over Timing:</strong> Kết hợp <code class="inline-code">script.md</code> + <code class="inline-code">images/SXX.png</code> với tốc độ đọc tiếng Việt (từ/phút) để xuất file phụ đề <code class="inline-code">.srt</code> và project XML cho Premiere / CapCut.</div></li>
+            <li><span class="dot" style="background:var(--cyan);"></span><div><strong>2. Semantic Similarity Tiếng Việt:</strong> Bổ sung Vector Embedding song song với 5-token Jaccard để phát hiện trùng ý ngay cả khi viết lại khác từ (paraphrase).</div></li>
+            <li><span class="dot" style="background:var(--emerald);"></span><div><strong>3. Mở rộng Ingestion đa định dạng:</strong> Đọc trực tiếp tài liệu <code class="inline-code">.pdf</code>, Google Docs và bóc băng phụ đề YouTube cũ của kênh.</div></li>
+            <li><span class="dot" style="background:var(--amber);"></span><div><strong>4. Multi-Model Routing &amp; Benchmark:</strong> Đấu nối thêm Claude / Gemini Text / OpenAI qua cùng <code class="inline-code">ModelAdapter</code> để so sánh chéo độ chính xác Verifier.</div></li>
+          </ul>
+        </div>
+
+        <div class="card highlight-emerald anim-item" style="justify-content:space-between;">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <span class="badge badge-emerald">Sẵn sàng Demo Trực tiếp (Mock &amp; Live)</span>
+            <h3 style="font-size:20px; font-weight:800;">Khởi Chạy Hệ Thống Chỉ Trong 1 Câu Lệnh</h3>
+            <p class="card-text">Toàn bộ chế độ Mock chạy tức thì không cần mạng; chế độ Live sẵn sàng với DeepSeek + Tavily + Gemini API:</p>
+            <div class="code-box">
+              <span class="cm"># 1. Mở giao diện Local Web Studio trực quan</span><br/>
+              <span class="kw">npm run web</span> <span class="cm"># &rarr; http://localhost:3456</span><br/><br/>
+              <span class="cm"># 2. Chạy kịch bản Demo E2E tự động 7 bước</span><br/>
+              <span class="kw">node scripts/demo-mock.mjs</span><br/><br/>
+              <span class="cm"># 3. Kiểm định toàn diện Typecheck + 174 Tests + Doctor</span><br/>
+              <span class="ok">npm run typecheck &amp;&amp; npm test &amp;&amp; npm run doctor</span>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid var(--border);">
+            <span style="font-weight:700; color:var(--cyan);">Xin cảm ơn Thầy Cô &amp; Các Bạn — Sẵn sàng Q&amp;A!</span>
+            <span class="badge badge-cyan">YouTube Script Harness v1.0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Speaker Notes Drawer -->
+  <aside class="notes-drawer" id="notesDrawer">
+    <div class="notes-head">
+      <span>Gợi ý lời dẫn thuyết trình cho Slide hiện tại</span>
+      <button class="tool-btn" id="btnCloseNotes" style="padding:3px 9px;">Đóng</button>
+    </div>
+    <div class="notes-body" id="notesBody"></div>
+  </aside>
+
+  <!-- Slide Overview Modal -->
+  <div class="overview-modal" id="overviewModal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <h3 style="font-size:20px; font-weight:800;">Toàn cảnh 13 Slide Thuyết Trình</h3>
+        <p style="font-size:13px; color:var(--text-3);">Bấm chọn bất kỳ slide nào để nhảy tới nhanh khi trả lời phản biện / Q&amp;A</p>
+      </div>
+      <button class="tool-btn" id="btnCloseOverview">Đóng <span class="kbd">Esc</span></button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <footer class="bottombar">
+    <div class="slide-dots" id="slideDots"></div>
+    <div class="nav-controls">
+      <button class="tool-btn" id="btnPrev" title="Slide trước (←)">&larr; Trước</button>
+      <span class="counter" id="slideCounter">01 / 13</span>
+      <button class="tool-btn" id="btnNext" title="Slide tiếp (→)">Tiếp &rarr;</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const total = slides.length;
+      let current = 0;
+
+      const transitions = [
+        { id: "glide3d", label: "Hiệu ứng: 3D Glide" },
+        { id: "zoom", label: "Hiệu ứng: Zoom Depth" },
+        { id: "flip", label: "Hiệu ứng: 3D Flip" },
+        { id: "silk", label: "Hiệu ứng: Silk Morph" }
+      ];
+      let transIdx = 0;
+
+      const progressFill = document.getElementById("progressFill");
+      const slideCounter = document.getElementById("slideCounter");
+      const slideDots = document.getElementById("slideDots");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesBody = document.getElementById("notesBody");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const btnNotes = document.getElementById("btnNotes");
+      const btnOverview = document.getElementById("btnOverview");
+      const btnTheme = document.getElementById("btnTheme");
+      const themeLabel = document.getElementById("themeLabel");
+      const btnFullscreen = document.getElementById("btnFullscreen");
+      const btnTransition = document.getElementById("btnTransition");
+      const transitionLabel = document.getElementById("transitionLabel");
+      const btnLaser = document.getElementById("btnLaser");
+      const laserDot = document.getElementById("laserDot");
+
+      // Assign stagger index per slide for cascade entrance animation
+      slides.forEach((slide, idx) => {
+        const animItems = slide.querySelectorAll(".anim-item");
+        animItems.forEach((el, i) => el.style.setProperty("--stagger", String(i)));
+
+        const dot = document.createElement("button");
+        dot.className = "slide-dot" + (idx === 0 ? " active" : "");
+        dot.title = `Slide ${idx + 1}: ${slide.dataset.title || ""}`;
+        dot.addEventListener("click", () => goTo(idx));
+        slideDots.appendChild(dot);
+
+        const card = document.createElement("button");
+        card.className = "overview-item" + (idx === 0 ? " current" : "");
+        card.innerHTML = `
+          <div class="overview-num">SLIDE ${String(idx + 1).padStart(2, "0")}</div>
+          <div class="overview-title">${slide.dataset.title || ""}</div>
+          <div class="overview-sub">${slide.dataset.sub || ""}</div>
+        `;
+        card.addEventListener("click", () => {
+          goTo(idx);
+          toggleOverview(false);
+        });
+        overviewGrid.appendChild(card);
+      });
+
+      function animateCounters(slide) {
+        const nums = slide.querySelectorAll("[data-count]");
+        nums.forEach((el) => {
+          const target = Number(el.dataset.count || 0);
+          const suffix = el.dataset.suffix || "";
+          const start = performance.now();
+          const duration = 750;
+          function tick(now) {
+            const p = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.round(target * eased) + suffix;
+            if (p < 1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        });
+      }
+
+      function updateUI() {
+        slides.forEach((s, i) => {
+          s.classList.toggle("active", i === current);
+          s.classList.toggle("is-before", i < current);
+          s.classList.toggle("is-after", i > current);
+        });
+        Array.from(slideDots.children).forEach((d, i) => d.classList.toggle("active", i === current));
+        Array.from(overviewGrid.children).forEach((c, i) => c.classList.toggle("current", i === current));
+
+        const pct = ((current + 1) / total) * 100;
+        progressFill.style.width = pct.toFixed(2) + "%";
+        slideCounter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+        notesBody.textContent = slides[current].dataset.notes || "";
+        animateCounters(slides[current]);
+      }
+
+      function goTo(index) {
+        const next = Math.max(0, Math.min(total - 1, index));
+        if (next === current) return;
+        current = next;
+        updateUI();
+      }
+
+      function cycleTransition() {
+        transIdx = (transIdx + 1) % transitions.length;
+        const mode = transitions[transIdx];
+        document.documentElement.setAttribute("data-transition", mode.id);
+        transitionLabel.textContent = mode.label;
+      }
+
+      function toggleLaser(force) {
+        const next = typeof force === "boolean" ? force : !document.body.classList.contains("laser-active");
+        document.body.classList.toggle("laser-active", next);
+        btnLaser.classList.toggle("active", next);
+      }
+
+      function toggleNotes(force) {
+        const next = typeof force === "boolean" ? force : !notesDrawer.classList.contains("open");
+        notesDrawer.classList.toggle("open", next);
+        btnNotes.classList.toggle("active", next);
+      }
+
+      function toggleOverview(force) {
+        const next = typeof force === "boolean" ? force : !overviewModal.classList.contains("open");
+        overviewModal.classList.toggle("open", next);
+        btnOverview.classList.toggle("active", next);
+      }
+
+      function toggleTheme() {
+        const html = document.documentElement;
+        const isDark = html.getAttribute("data-theme") === "dark";
+        html.setAttribute("data-theme", isDark ? "light" : "dark");
+        themeLabel.textContent = isDark ? "Tối" : "Sáng";
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      }
+
+      document.getElementById("btnPrev").addEventListener("click", () => goTo(current - 1));
+      document.getElementById("btnNext").addEventListener("click", () => goTo(current + 1));
+      btnTransition.addEventListener("click", cycleTransition);
+      btnLaser.addEventListener("click", () => toggleLaser());
+      btnNotes.addEventListener("click", () => toggleNotes());
+      document.getElementById("btnCloseNotes").addEventListener("click", () => toggleNotes(false));
+      btnOverview.addEventListener("click", () => toggleOverview());
+      document.getElementById("btnCloseOverview").addEventListener("click", () => toggleOverview(false));
+      btnTheme.addEventListener("click", toggleTheme);
+      btnFullscreen.addEventListener("click", toggleFullscreen);
+
+      // Cursor spotlight glow on cards & laser pointer tracking
+      window.addEventListener("mousemove", (e) => {
+        if (document.body.classList.contains("laser-active")) {
+          laserDot.style.left = e.clientX + "px";
+          laserDot.style.top = e.clientY + "px";
+        }
+        const targetCard = e.target.closest?.(".card, .member-card");
+        if (targetCard) {
+          const rect = targetCard.getBoundingClientRect();
+          targetCard.style.setProperty("--mx", (e.clientX - rect.left) + "px");
+          targetCard.style.setProperty("--my", (e.clientY - rect.top) + "px");
+        }
+      }, { passive: true });
+
+      // Keyboard navigation
+      window.addEventListener("keydown", (e) => {
+        if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+        if (e.key === "Escape") {
+          toggleOverview(false);
+          toggleNotes(false);
+          toggleLaser(false);
+          return;
+        }
+        if (overviewModal.classList.contains("open")) return;
+
+        if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          goTo(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          goTo(total - 1);
+        } else if (e.key === "n" || e.key === "N") {
+          toggleNotes();
+        } else if (e.key === "g" || e.key === "G") {
+          toggleOverview();
+        } else if (e.key === "t" || e.key === "T") {
+          toggleTheme();
+        } else if (e.key === "f" || e.key === "F") {
+          toggleFullscreen();
+        } else if (e.key === "x" || e.key === "X") {
+          cycleTransition();
+        } else if (e.key === "l" || e.key === "L") {
+          toggleLaser();
+        }
+      });
+
+      // Touch swipe navigation
+      let touchStartX = 0;
+      window.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      window.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(dx) > 55) {
+          if (dx < 0) goTo(current + 1);
+          else goTo(current - 1);
+        }
+      }, { passive: true });
+
+      // Interactive State Machine Inspector
+      const smNodes = document.querySelectorAll(".sm-node");
+      const smDetailTitle = document.getElementById("smDetailTitle");
+      const smDetailDesc = document.getElementById("smDetailDesc");
+      smNodes.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          smNodes.forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          smDetailTitle.textContent = btn.dataset.smTitle || "";
+          smDetailDesc.textContent = btn.dataset.smDesc || "";
+        });
+      });
+
+      // Interactive Before / After Case Study Toggle
+      const btnBefore = document.getElementById("btnCaseBefore");
+      const btnAfter = document.getElementById("btnCaseAfter");
+      const caseCard = document.getElementById("caseSpotlightCard");
+      const caseBadge = document.getElementById("caseBadge");
+      const caseHeading = document.getElementById("caseHeading");
+      const caseList = document.getElementById("caseList");
+      const caseCmd = document.getElementById("caseCmd");
+
+      btnBefore.addEventListener("click", () => {
+        btnBefore.classList.add("active");
+        btnAfter.classList.remove("active");
+        caseCard.className = "card highlight-rose anim-item";
+        caseBadge.className = "badge badge-rose";
+        caseBadge.textContent = "Trạng thái v1: BỊ CHẶN TẠI CỔNG 2 (2 Cảnh báo mở)";
+        caseHeading.textContent = "Phát hiện tự động bởi Verifier & Similarity Engine:";
+        caseList.innerHTML = `
+          <li><span class="dot" style="background:var(--rose);"></span><div><strong>Bắt lỗi giật tít ở <code class="inline-code">title</code>:</strong> Phát hiện câu <em>“92% người xem hiểu sai vì sao bầu trời màu xanh”</em> có <strong>0 nguồn hỗ trợ</strong> &rarr; gắn cờ <code class="inline-code">W:unverified_claim</code>.</div></li>
+          <li><span class="dot" style="background:var(--amber);"></span><div><strong>Bắt lỗi trùng tập cũ ở <code class="inline-code">S02</code>:</strong> Đoạn giải thích tán xạ ánh sáng khớp với file <code class="inline-code">old-light-scattering.md</code> (<code class="inline-code">Jaccard &ge; 0.60</code>) &rarr; gắn cờ <code class="inline-code">W:similarity_overlap</code>.</div></li>
+          <li><span class="dot" style="background:var(--cyan);"></span><div><strong>Gộp nguồn thông minh:</strong> Bài gốc NASA Science + bài báo đăng lại cùng <code class="inline-code">originId</code> chỉ tính <strong>1 nguồn</strong>; cộng thêm NOAA GML = <strong>2 nguồn hỗ trợ</strong>; bài blog chụp ảnh (<code class="inline-code">unrelated</code>) = <strong>+0</strong>.</div></li>
+        `;
+        caseCmd.innerHTML = `<span class="warn">$ approve &lt;id&gt; final --decisions decisions-partial.json</span><br/>✖ Chặn duyệt cuối: Còn cảnh báo chưa có quyết định hợp lệ!`;
+      });
+
+      btnAfter.addEventListener("click", () => {
+        btnAfter.classList.add("active");
+        btnBefore.classList.remove("active");
+        caseCard.className = "card highlight-emerald anim-item";
+        caseBadge.className = "badge badge-emerald";
+        caseBadge.textContent = "Trạng thái v2: FINAL_APPROVED → EXPORTED (0 Cảnh báo)";
+        caseHeading.textContent = "Sau khi Creator chạy revise draft & kiểm chứng lại tự động:";
+        caseList.innerHTML = `
+          <li><span class="dot" style="background:var(--emerald);"></span><div><strong>Tiêu đề trung thực &amp; cuốn hút:</strong> Đã loại bỏ con số 92% thiếu nguồn, giữ nguyên câu chuyện ngắm bầu trời sau cơn mưa lúc nhỏ (<code class="inline-code">creator_view</code> hợp lệ).</div></li>
+          <li><span class="dot" style="background:var(--emerald);"></span><div><strong>Cảnh <code class="inline-code">S02</code> viết mới hoàn toàn:</strong> Độ tương đồng với <code class="inline-code">old-light-scattering.md</code> giảm xuống dưới ngưỡng <code class="inline-code">0.60</code>, không còn lặp kịch bản cũ.</div></li>
+          <li><span class="dot" style="background:var(--emerald);"></span><div><strong>Xuất bản đồng bộ:</strong> Tạo trọn bộ <code class="inline-code">script.md</code>, <code class="inline-code">evidence.md</code>, <code class="inline-code">youtube-metadata.md</code>, <code class="inline-code">run-report.json</code> + ảnh Storyboard 16:9 cho từng cảnh!</div></li>
+        `;
+        caseCmd.innerHTML = `<span class="ok">$ approve &lt;id&gt; final --draft-version 2 --report-version 2</span><br/>✔ Đã xuất đủ 4 file + ảnh Storyboard tại output/demo-mock!`;
+      });
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
