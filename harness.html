@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark" data-transition="glide3d">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Script Harness — Harness là gì và cách kiểm soát AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Dark (default) = navy deck; light = warm paper. */
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-0: #060913;
+      --bg-1: #0c1224;
+      --surface-1: rgba(17, 25, 46, 0.76);
+      --surface-2: rgba(26, 38, 66, 0.72);
+      --surface-solid: #10182d;
+      --border: rgba(148, 163, 184, 0.17);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --text-1: #f8fafc;
+      --text-2: #cbd5e1;
+      --text-3: #94a3b8;
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --indigo: #7dd3fc;
+      --indigo-soft: rgba(125, 211, 252, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --violet: #7dd3fc;
+      --violet-soft: rgba(125, 211, 252, 0.14);
+      --code-bg: #070c18;
+      --shadow-card: 0 18px 44px rgba(0, 0, 0, 0.42);
+      --grid-line: transparent;
+      --spotlight: rgba(56, 189, 248, 0.13);
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      color: var(--text-1);
+      --bg-0: #f1f5f9;
+      --bg-1: #ffffff;
+      --surface-1: rgba(255, 255, 255, 0.88);
+      --surface-2: rgba(241, 245, 249, 0.94);
+      --surface-solid: #ffffff;
+      --border: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(2, 132, 199, 0.42);
+      --text-1: #0f172a;
+      --text-2: #334155;
+      --text-3: #64748b;
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.1);
+      --indigo: #0369a1;
+      --indigo-soft: rgba(3, 105, 161, 0.1);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.1);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+      --violet: #0369a1;
+      --violet-soft: rgba(3, 105, 161, 0.1);
+      --code-bg: #0f172a;
+      --shadow-card: 0 14px 32px rgba(15, 23, 42, 0.08);
+      --grid-line: transparent;
+      --spotlight: rgba(2, 132, 199, 0.09);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-0);
+      color: var(--text-1);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============ GLOW + GRAIN BACKDROP (old navy colors) ============ */
+    .deck-backdrop {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(520px circle at 6% 4%, color-mix(in srgb, var(--cyan) 26%, transparent), transparent 70%),
+        radial-gradient(560px circle at 96% 96%, color-mix(in srgb, var(--indigo) 26%, transparent), transparent 70%),
+        radial-gradient(380px circle at 55% 45%, color-mix(in srgb, var(--emerald) 8%, transparent), transparent 72%),
+        radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(0, 0, 0, 0.25)),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .62  0 0 0 0 .75  0 0 0 .4 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.18'/></svg>");
+      background-size: auto, auto, auto, auto, 220px 220px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ============ PROGRESS BAR ============ */
+    .progress-track {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: rgba(148, 163, 184, 0.14);
+      z-index: 50;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 7.69%;
+      background: var(--cyan);
+      transition: width 0.55s var(--ease-out-expo);
+    }
+
+    /* ============ TOP BAR ============ */
+    .topbar {
+      position: fixed;
+      top: 4px; left: 0; right: 0;
+      height: 54px;
+      padding: 0 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--bg-0) 74%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+    .brand-logo {
+      width: 29px; height: 29px;
+      border-radius: 9px;
+      background: var(--cyan);
+      display: grid;
+      place-items: center;
+      color: var(--bg-0);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .brand-sub {
+      color: var(--text-3);
+      font-weight: 500;
+      font-size: 12px;
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tool-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-1);
+      color: var(--text-2);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.2s, color 0.2s, transform 0.18s var(--ease-spring), background 0.2s;
+    }
+    .tool-btn:hover {
+      border-color: var(--cyan);
+      color: var(--text-1);
+      transform: translateY(-1px);
+    }
+    .tool-btn.active {
+      background: var(--cyan-soft);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--text-3);
+    }
+
+    /* ============ CINEMATIC 3D STAGE & DIRECTIONAL SLIDE TRANSITIONS ============ */
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      perspective: 1500px;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 70px 42px 64px 42px;
+      max-width: 1320px;
+      max-height: 770px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      overflow-y: auto;
+      padding: 6px 6px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform-style: preserve-3d;
+      will-change: transform, opacity, filter;
+      transition:
+        transform 0.68s var(--ease-out-expo),
+        opacity 0.52s var(--ease-out-expo),
+        filter 0.52s var(--ease-out-expo),
+        visibility 0.68s;
+    }
+
+    /* Mode 1: 3D Glide (Default) */
+    [data-transition="glide3d"] .slide.is-before {
+      transform: translate3d(-95px, 0, -110px) rotateY(9deg) scale(0.94);
+      filter: blur(6px);
+    }
+    [data-transition="glide3d"] .slide.is-after {
+      transform: translate3d(95px, 0, -110px) rotateY(-9deg) scale(0.94);
+      filter: blur(6px);
+    }
+
+    /* Mode 2: Zoom Depth */
+    [data-transition="zoom"] .slide.is-before {
+      transform: scale(1.12) translate3d(0, -18px, 60px);
+      filter: blur(8px);
+    }
+    [data-transition="zoom"] .slide.is-after {
+      transform: scale(0.88) translate3d(0, 24px, -90px);
+      filter: blur(8px);
+    }
+
+    /* Mode 3: Flip Card */
+    [data-transition="flip"] .slide.is-before {
+      transform: perspective(1400px) rotateX(14deg) translateY(-55px) scale(0.93);
+      filter: blur(4px);
+    }
+    [data-transition="flip"] .slide.is-after {
+      transform: perspective(1400px) rotateX(-14deg) translateY(55px) scale(0.93);
+      filter: blur(4px);
+    }
+
+    /* Mode 4: Silk Morph */
+    [data-transition="silk"] .slide.is-before {
+      transform: translate3d(-44px, -12px, 0) scale(0.985);
+      filter: blur(5px);
+    }
+    [data-transition="silk"] .slide.is-after {
+      transform: translate3d(44px, 12px, 0) scale(0.985);
+      filter: blur(5px);
+    }
+
+    /* Active Slide State */
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) rotateX(0) rotateY(0) scale(1);
+      filter: blur(0);
+      z-index: 2;
+    }
+
+    /* ============ STAGGERED CASCADE ENTRANCE FOR SLIDE ITEMS ============ */
+    .slide .anim-item {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0) scale(0.982);
+      transition:
+        opacity 0.58s var(--ease-out-expo),
+        transform 0.64s var(--ease-out-expo);
+      transition-delay: 0ms;
+    }
+    .slide.active .anim-item {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition-delay: calc(var(--stagger, 0) * 65ms + 90ms);
+    }
+
+    /* ============ TYPOGRAPHY & SHIMMER HEADINGS ============ */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid color-mix(in srgb, var(--cyan) 34%, transparent);
+      padding: 5px 13px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .slide-head {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slide-title {
+      font-size: clamp(23px, 2.65vw, 37px);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+    }
+    .slide-desc {
+      font-size: clamp(13.5px, 1.12vw, 15.8px);
+      color: var(--text-2);
+      line-height: 1.55;
+      max-width: 980px;
+    }
+    .grad-text { color: var(--cyan); }
+
+    /* ============ GRIDS & INTERACTIVE SPOTLIGHT CARDS ============ */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 13px; }
+
+    .card {
+      position: relative;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 17px 19px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+      overflow: hidden;
+      transition: transform 0.28s var(--ease-spring), border-color 0.28s, box-shadow 0.28s;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--spotlight), transparent 45%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .card:hover::before { opacity: 1; }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: color-mix(in srgb, var(--cyan) 42%, var(--border));
+    }
+
+    .card.highlight-cyan { border-color: color-mix(in srgb, var(--cyan) 44%, var(--border)); }
+    .card.highlight-emerald { border-color: color-mix(in srgb, var(--emerald) 44%, var(--border)); }
+    .card.highlight-rose { border-color: color-mix(in srgb, var(--rose) 44%, var(--border)); }
+    .card.highlight-amber { border-color: color-mix(in srgb, var(--amber) 48%, var(--border)); }
+    .card.highlight-indigo { border-color: color-mix(in srgb, var(--indigo) 44%, var(--border)); }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      line-height: 1.35;
+      position: relative;
+      z-index: 1;
+    }
+    .card-text {
+      font-size: 13.3px;
+      color: var(--text-2);
+      line-height: 1.54;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ============ BADGES, CODE & LISTS ============ */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      width: fit-content;
+      white-space: nowrap;
+    }
+    .badge-cyan { background: var(--cyan-soft); color: var(--cyan); }
+    .badge-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+    .badge-violet { background: var(--violet-soft); color: var(--violet); }
+
+    code, .mono { font-family: var(--font-mono); font-size: 0.9em; }
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      padding: 1.5px 6px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+    }
+
+    .code-box {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-family: var(--font-mono);
+      font-size: 12.2px;
+      line-height: 1.58;
+      overflow-x: auto;
+      position: relative;
+      z-index: 1;
+    }
+    .code-box .cm { color: #64748b; }
+    .code-box .kw { color: #38bdf8; }
+    .code-box .ok { color: #34d399; }
+    .code-box .warn { color: #fbbf24; }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7.5px;
+      font-size: 13.2px;
+      color: var(--text-2);
+      line-height: 1.5;
+      position: relative;
+      z-index: 1;
+    }
+    .bullet-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      margin-top: 6.5px;
+      flex-shrink: 0;
+      background: var(--cyan);
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .kpi-num {
+      font-size: clamp(26px, 2.5vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-label {
+      font-size: 12.3px;
+      color: var(--text-3);
+      font-weight: 600;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+      position: relative;
+      z-index: 1;
+    }
+    .data-table th {
+      text-align: left;
+      padding: 9px 11px;
+      color: var(--text-3);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 9.5px 11px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-2);
+      vertical-align: middle;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    /* ============ BOTTOM BAR ============ */
+    .bottombar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 52px;
+      padding: 0 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--bg-0) 78%, transparent);
+      border-top: 1px solid var(--border);
+    }
+    .slide-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .slide-dot {
+      width: 10px; height: 7px;
+      border-radius: 2px;
+      border: none;
+      background: color-mix(in srgb, var(--text-1) 22%, transparent);
+      cursor: pointer;
+      transition: width 0.3s var(--ease-out-expo), background 0.25s;
+    }
+    .slide-dot:hover { background: color-mix(in srgb, var(--text-1) 45%, transparent); }
+    .slide-dot.active {
+      width: 26px;
+      background: var(--cyan);
+    }
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .counter {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-2);
+      min-width: 66px;
+      text-align: center;
+    }
+
+    /* ============ LASER POINTER ============ */
+    .laser-dot {
+      position: fixed;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 20%, #fb7185 60%, transparent 100%);
+      box-shadow: 0 0 18px 5px rgba(251, 113, 133, 0.85);
+      pointer-events: none;
+      z-index: 999;
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+    body.laser-active { cursor: none; }
+    body.laser-active .laser-dot { display: block; }
+
+    /* ============ NOTES DRAWER & OVERVIEW MODAL ============ */
+    .notes-drawer {
+      position: fixed;
+      left: 28px; right: 28px; bottom: 62px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 14px 18px;
+      z-index: 45;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: none;
+      gap: 8px;
+      flex-direction: column;
+      animation: drawerUp 0.28s var(--ease-out-expo);
+    }
+    @keyframes drawerUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .notes-drawer.open { display: flex; }
+    .notes-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .notes-body {
+      font-size: 13.5px;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: color-mix(in srgb, var(--bg-0) 94%, transparent);
+      backdrop-filter: blur(18px);
+      padding: 34px;
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+    }
+    .overview-modal.open { display: flex; }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .overview-item {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-1);
+      font-family: var(--font-sans);
+      transition: border-color 0.2s, transform 0.2s var(--ease-spring);
+    }
+    .overview-item:hover, .overview-item.current {
+      border-color: var(--cyan);
+      transform: translateY(-3px);
+    }
+    .overview-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .overview-title {
+      font-size: 13.8px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 5px;
+    }
+    .overview-sub {
+      font-size: 11.8px;
+      color: var(--text-3);
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2, .grid-3, .grid-4, .grid-5, .team-grid, .sm-flow {
+        grid-template-columns: 1fr;
+      }
+      .slide { inset: 64px 16px 60px 16px; }
+      .brand-sub, .kbd { display: none; }
+    }
+
+    /* ============ V2 DESIGN SYSTEM: SHORT ON SLIDE, DEEP IN NOTES ============ */
+    .head { display: flex; flex-direction: column; gap: 8px; }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-2);
+    }
+    .hx {
+      font-family: var(--font-sans); font-size: clamp(28px, 3.3vw, 48px); font-weight: 800; line-height: 1.1;
+      letter-spacing: -0.025em; max-width: 1100px; text-wrap: balance;
+    }
+    .lede { font-size: clamp(14px, 1.15vw, 17px); color: var(--text-2); line-height: 1.5; max-width: 860px; }
+    .muted { color: var(--text-3); }
+    .mono { font-family: var(--font-mono); }
+    .c-cyan { color: var(--cyan); } .c-emerald { color: var(--emerald); } .c-amber { color: var(--amber); }
+    .c-rose { color: var(--rose); } .c-indigo { color: var(--indigo); } .c-violet { color: var(--violet); }
+    .fill { flex: 1; min-height: 0; }
+
+    /* Paper card shell */
+    .bezel { border-radius: 6px; }
+    .core {
+      height: 100%; border-radius: 6px; background: var(--surface-solid); border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      padding: 16px 18px; position: relative; overflow: hidden;
+    }
+    .label-xs { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-3); }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+      padding: 4px 10px; border-radius: 3px; border: 1px solid var(--border); color: var(--text-2);
+      background: var(--surface-2); white-space: nowrap;
+    }
+    .chip.mono { font-size: 11.5px; }
+    .chip.cyan { color: var(--cyan); border-color: color-mix(in srgb, var(--cyan) 40%, transparent); background: var(--cyan-soft); }
+    .chip.emerald { color: var(--emerald); border-color: color-mix(in srgb, var(--emerald) 40%, transparent); background: var(--emerald-soft); }
+    .chip.amber { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); background: var(--amber-soft); }
+    .chip.rose { color: var(--rose); border-color: color-mix(in srgb, var(--rose) 40%, transparent); background: var(--rose-soft); }
+    .chip.indigo { color: var(--indigo); border-color: color-mix(in srgb, var(--indigo) 40%, transparent); background: var(--indigo-soft); }
+    .chip.violet { color: var(--violet); border-color: color-mix(in srgb, var(--violet) 40%, transparent); background: var(--violet-soft); }
+
+    /* SVG primitives */
+    svg text { font-family: var(--font-sans); }
+    .flow-line { stroke-dasharray: 5 7; animation: dashFlow 1.1s linear infinite; }
+    @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+    .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .slide.active .draw { animation: drawIn 1.1s var(--ease-out-expo) forwards; animation-delay: calc(var(--d, 0) * 1ms + 250ms); }
+    @keyframes drawIn { to { stroke-dashoffset: 0; } }
+    .pop { opacity: 0; transform: scale(0.6); transform-box: fill-box; transform-origin: center; }
+    .slide.active .pop { animation: popIn 0.55s var(--ease-spring) forwards; animation-delay: calc(var(--d, 0) * 1ms + 300ms); }
+    @keyframes popIn { to { opacity: 1; transform: scale(1); } }
+    .spin-slow { transform-box: fill-box; transform-origin: center; animation: spin 38s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .pulse { animation: pulse 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes pulse { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
+
+    /* ---------- S01 COVER ---------- */
+    .s1 { justify-content: center; gap: 22px; }
+    .s1copy { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .s1 h1 { font-size: clamp(40px, 4.8vw, 74px); font-weight: 800; line-height: 1.02; letter-spacing: -0.035em; }
+    .s1 .tagline { font-size: clamp(20px, 2.1vw, 30px); font-weight: 700; letter-spacing: -0.02em; display: flex; flex-wrap: wrap; gap: 0 16px; }
+    .s1 .tagline b:nth-child(3) { color: var(--amber); }
+    .slate { display: flex; flex-wrap: wrap; width: fit-content; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
+    .slate span { display: flex; flex-direction: column; gap: 2px; padding: 7px 14px; font-size: 13.5px; font-weight: 700; border-right: 1px solid var(--border); }
+    .slate span:last-child { border-right: none; }
+    .slate i { font-style: normal; font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan); }
+    .shot { display: block; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--text-1) 20%, transparent); box-shadow: 0 24px 50px -16px rgba(0, 0, 0, 0.7); background: #1a1a1a; object-fit: cover; object-position: top left; }
+    .pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; position: relative; }
+    .pipe::before {
+      content: ""; position: absolute; left: 10%; right: 10%; top: 23px; height: 2px;
+      background: repeating-linear-gradient(90deg, var(--text-3) 0 8px, transparent 8px 16px);
+      background-size: 32px 2px; animation: beltMove 1s linear infinite;
+    }
+    @keyframes beltMove { to { background-position: 32px 0; } }
+    .pipe-step { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; position: relative; z-index: 1; }
+    .pipe-dot {
+      width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
+      background: var(--bg-1); border: 1.5px solid var(--border-strong);
+      color: var(--text-1); font-family: var(--font-mono); font-weight: 700; font-size: 14px;
+    }
+    .pipe-step.hot .pipe-dot { background: var(--cyan); border-color: var(--cyan); color: var(--bg-0); }
+    .pipe-step b { font-size: 14.5px; } .pipe-step span { font-size: 12.5px; color: var(--text-3); max-width: 190px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .kpi { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; border-radius: 4px; border-top: 2px solid var(--border-strong); }
+    .kpi .n { font-size: clamp(26px, 2.5vw, 38px); font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .kpi .t { font-size: 12.5px; color: var(--text-2); line-height: 1.35; }
+
+    /* ---------- S02 TEAM ---------- */
+    .team { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; align-items: center; }
+    .member {
+      position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+      padding: 30px 16px 24px; border-radius: 22px; background: var(--surface-solid); border: 1px solid var(--border);
+      box-shadow: var(--shadow-card); transition: transform 0.35s var(--ease-spring), border-color 0.25s;
+    }
+    .member:hover { transform: translateY(-6px); border-color: var(--mc); }
+    .member .av {
+      width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 800;
+      color: var(--mc); background: color-mix(in srgb, var(--mc) 14%, transparent);
+      border: 2px solid color-mix(in srgb, var(--mc) 55%, transparent);
+    }
+    .member .nm { font-size: 17px; font-weight: 800; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; }
+    .member .id { font-family: var(--font-mono); font-size: 13px; color: var(--mc); }
+    .member .role { font-size: 14px; font-weight: 700; color: var(--text-1); padding-top: 10px; border-top: 1px solid var(--border); width: 100%; }
+    .member.lead { border-color: color-mix(in srgb, var(--amber) 60%, transparent); }
+    .member .crown { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); }
+
+    /* ---------- S03 PROBLEM: ANNOTATED CHAT ---------- */
+    .s3grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; flex: 1; min-height: 0; }
+    .chatwin { display: flex; flex-direction: column; gap: 12px; font-family: var(--font-mono); font-size: 13px; line-height: 1.65; }
+    .chatbar { display: flex; align-items: center; gap: 7px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .chatbar i { width: 10px; height: 10px; border-radius: 50%; background: var(--text-3); opacity: 0.5; }
+    .chatbar span { margin-left: 8px; font-size: 12px; color: var(--text-3); font-family: var(--font-mono); }
+    .bubble-u { align-self: flex-end; background: var(--indigo-soft); border: 1px solid color-mix(in srgb, var(--indigo) 35%, transparent); padding: 8px 14px; border-radius: 14px 14px 4px 14px; font-size: 13.5px; }
+    .bubble-a { color: var(--text-2); display: flex; flex-direction: column; gap: 9px; }
+    .bubble-a .ttl { font-size: 17px; font-weight: 700; color: var(--text-1); }
+    .flaw { position: relative; border-radius: 5px; padding: 1px 3px; background: color-mix(in srgb, var(--rose) 0%, transparent); transition: background 0.4s; }
+    .slide.active .flaw { animation: flawOn 0.5s var(--ease-out-expo) forwards; animation-delay: calc(var(--d) * 1ms); }
+    @keyframes flawOn { to { background: color-mix(in srgb, var(--rose) 18%, transparent); box-shadow: inset 0 -2px 0 var(--rose); } }
+    .pin {
+      display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; margin-left: 4px; vertical-align: 1px;
+      border: 2px solid var(--rose); color: var(--rose); font-size: 13px; font-family: var(--font-mono); font-weight: 800; line-height: 1;
+      opacity: 0; transform: scale(0.3) rotate(-8deg);
+    }
+    .slide.active .pin { animation: pinPop 0.45s var(--ease-spring) forwards; animation-delay: calc(var(--d) * 1ms + 150ms); }
+    @keyframes pinPop { to { opacity: 1; transform: scale(1); } }
+    .pains { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+    .pain { display: grid; grid-template-columns: 34px 1fr; gap: 2px 14px; align-items: center; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-1); }
+    .pain .no { grid-row: span 2; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--rose); color: var(--rose); font-size: 15px; font-weight: 800; font-family: var(--font-mono); }
+    .pain b { font-size: 15px; } .pain span { font-size: 12.5px; color: var(--text-3); }
+    .verdict-bar { display: flex; justify-content: center; gap: 14px; font-size: 15px; font-weight: 700; align-items: center; flex-wrap: wrap; }
+    .verdict-bar .sep { color: var(--text-3); font-weight: 400; }
+
+    /* ---------- S04 HARNESS CAGE ---------- */
+    .s4grid { display: grid; grid-template-columns: 1fr 440px 1fr; gap: 26px; align-items: center; flex: 1; min-height: 0; }
+    .col-list { display: flex; flex-direction: column; gap: 9px; }
+    .col-list h3 { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; font-family: var(--font-mono); margin-bottom: 4px; }
+    .col-list li { list-style: none; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 13px; background: var(--surface-1); border: 1px solid var(--border); font-size: 14.5px; font-weight: 600; }
+    .col-list li i { width: 8px; height: 8px; border-radius: 2px; background: var(--lc); flex-shrink: 0; }
+    .col-list.right li { justify-content: flex-end; text-align: right; }
+    .motto { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .motto .step { display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-solid); font-weight: 700; font-size: 15px; }
+    .motto .arrow { color: var(--text-3); font-size: 20px; }
+
+    /* ---------- S05 AGENTS: ARCHITECTURE DIAGRAM ---------- */
+    .agd { flex: 1; min-height: 0; width: 100%; }
+    .agd text { font-family: var(--font-sans); fill: var(--text-1); }
+    .agd .ag-card { fill: var(--surface-solid); stroke: var(--border); stroke-width: 1.2; }
+    .agd .ag.key .ag-card { stroke: var(--cyan); stroke-width: 1.6; }
+    .agd .ag.tool .ag-card { stroke-dasharray: 5 5; stroke: var(--text-3); }
+    .agd .ag.exp .ag-card { stroke: var(--emerald); }
+    .agd .ag-ic { fill: var(--cyan-soft); stroke: var(--cyan); }
+    .agd .ag.tool .ag-ic { fill: none; stroke: var(--text-3); }
+    .agd .ag-ict { font-family: var(--font-mono); font-weight: 800; font-size: 14px; fill: var(--cyan); text-anchor: middle; }
+    .agd .ag-nm { font-size: 15px; font-weight: 800; }
+    .agd .ag-rid, .agd .ag-lbl, .agd .ag-outt, .agd .ag-tbt, .agd .ag-hn, .agd .ag-chipt, .agd .ag-gatet, .agd .ag-wl { font-family: var(--font-mono); }
+    .agd .ag-rid { font-size: 11px; fill: var(--cyan); }
+    .agd .ag.tool .ag-rid, .agd .ag.tool .ag-ict { fill: var(--text-3); }
+    .agd .ag-sep { stroke: var(--border); }
+    .agd .ag-job { font-size: 12px; fill: var(--text-2); }
+    .agd .ag-lbl { font-size: 10px; letter-spacing: 0.14em; fill: var(--text-3); }
+    .agd .ag-out { fill: var(--cyan-soft); stroke: var(--border-strong); }
+    .agd .ag-outt { font-size: 11.5px; font-weight: 700; fill: var(--cyan); text-anchor: middle; }
+    .agd .ag-tb { fill: var(--surface-2); }
+    .agd .ag-tbt { font-size: 10.5px; fill: var(--text-3); text-anchor: middle; }
+    .agd .ag-gate { fill: var(--bg-1); stroke: var(--amber); stroke-width: 1.5; }
+    .agd .ag-gatet { font-size: 11px; font-weight: 700; fill: var(--amber); text-anchor: middle; }
+    .agd .ag-bus { stroke: var(--cyan); stroke-width: 2; marker-end: url(#agArrow); }
+    .agd #agArrow path { fill: var(--cyan); }
+    .agd .ag-pkt { fill: var(--cyan); filter: drop-shadow(0 0 6px var(--cyan)); }
+    .agd .ag-wire { fill: none; stroke: var(--amber); stroke-width: 1.6; stroke-dasharray: 2 6; stroke-linecap: round; }
+    .agd .ag-wl { font-size: 11px; letter-spacing: 0.1em; fill: var(--amber); text-anchor: middle; }
+    .agd .ag-ctl { stroke: var(--cyan); stroke-opacity: 0.35; stroke-dasharray: 3 5; }
+    .agd .ag-dash { stroke: var(--text-3); stroke-dasharray: 4 4; }
+    .agd .ag-creator { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 2; }
+    .agd .ag-c1 { font-size: 15px; font-weight: 800; text-anchor: middle; }
+    .agd .ag-c2 { font-size: 11px; fill: var(--text-3); text-anchor: middle; }
+    .agd .ag-harness { fill: var(--cyan-soft); stroke: var(--cyan); stroke-width: 1.5; }
+    .agd .ag-hn { font-size: 16px; font-weight: 800; fill: var(--cyan); }
+    .agd .ag-hs { font-size: 11.5px; fill: var(--text-2); }
+    .agd .ag-chip { fill: var(--bg-1); stroke: var(--border-strong); }
+    .agd .ag-chipt { font-size: 11.5px; text-anchor: middle; }
+    .slide.active .agd .ag { animation: agIn 0.6s var(--ease-out-expo) both; animation-delay: calc(var(--d) * 110ms + 150ms); }
+    @keyframes agIn { from { opacity: 0; transform: translateY(14px); } }
+
+    /* ---------- S06 STATE MACHINE ---------- */
+    .smwrap { flex: 1; min-height: 0; display: grid; grid-template-rows: 1fr auto; gap: 12px; }
+    #smSvg { width: 100%; height: 100%; min-height: 340px; }
+    #smSvg .n rect { fill: var(--surface-solid); stroke: var(--border); stroke-width: 1.2; transition: stroke 0.2s, fill 0.2s; }
+    #smSvg .n { cursor: pointer; }
+    #smSvg .n:hover rect { stroke: var(--cyan); }
+    #smSvg .n .code { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; fill: var(--text-1); }
+    #smSvg .n .vn { font-size: 12px; fill: var(--text-3); }
+    #smSvg .n.gate rect { stroke: var(--amber); }
+    #smSvg .n.gate .code { fill: var(--amber); }
+    #smSvg .n.repair rect { stroke: var(--rose); stroke-dasharray: 4 3; }
+    #smSvg .n.repair .code { fill: var(--rose); }
+    #smSvg .n.done rect { stroke: var(--emerald); }
+    #smSvg .n.done .code { fill: var(--emerald); }
+    #smSvg .n.ckpt rect { stroke: var(--cyan); }
+    #smSvg .n.sel rect { fill: color-mix(in srgb, var(--cyan) 16%, var(--surface-solid)); stroke: var(--cyan); stroke-width: 2; }
+    #smSvg .n.dim { opacity: 0.35; }
+    #smSvg .e { fill: none; stroke: var(--text-3); stroke-width: 1.4; opacity: 0.6; }
+    #smSvg .e.happy { stroke: var(--cyan); opacity: 0.9; stroke-width: 2; }
+    #smSvg .e.alt { opacity: 0; }
+    #smSvg .e.hl { stroke: var(--amber); opacity: 1; stroke-width: 2.2; }
+    #smSvg .e.hl.to-repair { stroke: var(--rose); }
+    .smdetail { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; padding: 12px 18px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-1); min-height: 64px; }
+    .smdetail .t { font-family: var(--font-mono); font-weight: 700; color: var(--cyan); font-size: 13.5px; }
+    .smdetail .d { font-size: 13.5px; color: var(--text-2); line-height: 1.45; }
+    .smdetail .next { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; max-width: 430px; }
+    .smdetail .next .chip { font-size: 10.5px; padding: 2px 8px; font-family: var(--font-mono); }
+    .smlegend { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* ---------- S07 EVIDENCE FUNNEL ---------- */
+    .funnel { display: grid; grid-template-columns: 1.1fr 28px 1.5fr 28px 1fr 28px 1fr; align-items: center; gap: 6px; }
+    .fstep { display: flex; flex-direction: column; gap: 8px; }
+    .fstep .label-xs { margin-bottom: 2px; }
+    .claim { padding: 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--indigo) 45%, transparent); background: var(--indigo-soft); font-size: 14px; font-weight: 600; line-height: 1.4; }
+    .src { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-1); font-size: 13px; }
+    .src .o { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-3); }
+    .src.out { opacity: 0.45; text-decoration: line-through; }
+    .arrow-r { height: 2px; background: repeating-linear-gradient(90deg, var(--text-3) 0 5px, transparent 5px 10px); background-size: 20px 2px; animation: beltMove 0.9s linear infinite; position: relative; }
+    .arrow-r::after { content: ""; position: absolute; right: -2px; top: -4px; border: 5px solid transparent; border-left-color: var(--text-3); }
+    .merge { padding: 12px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--cyan) 55%, transparent); text-align: center; font-size: 13px; line-height: 1.5; }
+    .merge b { font-family: var(--font-mono); color: var(--cyan); }
+    .result { padding: 16px 12px; border-radius: 16px; text-align: center; background: var(--emerald-soft); border: 1px solid color-mix(in srgb, var(--emerald) 50%, transparent); }
+    .result .big { font-size: 40px; font-weight: 800; color: var(--emerald); line-height: 1; }
+    .result .mono { font-size: 11.5px; color: var(--emerald); display: block; margin-top: 6px; }
+    .s7row { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 16px; }
+    .s7row h4 { font-size: 15px; margin-bottom: 8px; }
+    .s7row p { font-size: 12.5px; color: var(--text-3); line-height: 1.45; }
+    .nfc { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 13px; margin: 6px 0 8px; flex-wrap: wrap; }
+    .nfc .eq { color: var(--emerald); font-weight: 800; }
+    .warns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .warns .chip { font-family: var(--font-mono); font-size: 11px; }
+
+    /* ---------- S08 SECURITY ONION ---------- */
+    .s8grid { display: grid; grid-template-columns: 470px 1fr; gap: 28px; align-items: center; flex: 1; min-height: 0; }
+    .s8grid svg { width: 100%; max-height: 470px; }
+    .shield-rows { display: flex; flex-direction: column; gap: 10px; }
+    .srow { display: grid; grid-template-columns: 1fr 24px 1.25fr; align-items: center; gap: 10px; }
+    .srow .atk { padding: 10px 13px; border-radius: 12px; background: var(--rose-soft); border: 1px solid color-mix(in srgb, var(--rose) 35%, transparent); font-size: 13.5px; font-weight: 600; }
+    .srow .def { padding: 10px 13px; border-radius: 12px; background: var(--surface-1); border: 1px solid color-mix(in srgb, var(--emerald) 40%, transparent); font-size: 13px; line-height: 1.4; }
+    .srow .x { color: var(--emerald); font-weight: 800; text-align: center; }
+
+    /* ---------- S09 DELIVERABLES FAN ---------- */
+    .fan { position: relative; flex: 1; min-height: 380px; display: flex; justify-content: center; align-items: center; }
+    .doc {
+      position: absolute; width: 250px; height: 300px; border-radius: 18px; padding: 16px 18px;
+      background: var(--surface-solid); border: 1px solid var(--border); box-shadow: 0 30px 60px rgba(0,0,0,0.45);
+      display: flex; flex-direction: column; gap: 10px;
+      transform: translateX(var(--tx)) rotate(var(--rot)); transition: transform 0.55s var(--ease-spring), border-color 0.3s;
+    }
+    .fan:hover .doc { transform: translateX(calc(var(--tx) * 1.18)) rotate(calc(var(--rot) * 0.4)) translateY(-8px); }
+    .doc:hover { border-color: var(--dc); z-index: 5; }
+    .doc .fn { font-family: var(--font-mono); font-weight: 700; font-size: 14px; color: var(--dc); overflow-wrap: anywhere; }
+    .doc .role { font-size: 13px; color: var(--text-2); }
+    .doc .ln { height: 7px; border-radius: 4px; background: var(--surface-2); }
+    .doc .ln.c { background: color-mix(in srgb, var(--dc) 35%, transparent); }
+    .doc .foot { margin-top: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+    .seal {
+      position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%) rotate(-4deg); z-index: 6;
+      padding: 8px 20px; border-radius: 6px; border: 3px double var(--emerald); color: var(--emerald);
+      font-family: var(--font-mono); font-weight: 800; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase;
+      background: color-mix(in srgb, var(--bg-0) 85%, transparent);
+    }
+    .slide.active .seal { animation: stamp 0.6s var(--ease-spring) 0.9s both; }
+    @keyframes stamp { from { opacity: 0; transform: translateX(-50%) rotate(-4deg) scale(2.2); } to { opacity: 1; transform: translateX(-50%) rotate(-4deg) scale(1); } }
+    .fan.compact { flex: 0 0 auto; min-height: 196px; }
+    .fan.compact .doc { width: 215px; height: 160px; padding: 13px 15px; gap: 8px; }
+    .fan.compact .seal { bottom: -6px; font-size: 13.5px; padding: 7px 18px; }
+
+    /* ---------- S10 VIDEO TIMELINE ---------- */
+    .vchips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .vchips .chip { font-size: 11px; padding: 3px 9px; }
+    .editor { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .editor .core { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; }
+    .ed-top { display: flex; justify-content: space-between; align-items: center; }
+    .ruler { margin-left: 64px; height: 16px; background: repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 10%); font-family: var(--font-mono); font-size: 10px; color: var(--text-3); position: relative; }
+    .tracks { position: relative; display: flex; flex-direction: column; justify-content: space-evenly; gap: 7px; flex: 1; }
+    .track { display: grid; grid-template-columns: 56px 1fr; gap: 8px; align-items: center; }
+    .track .tn { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
+    .lane { display: flex; gap: 4px; height: 84px; }
+    .clip { border-radius: 4px; padding: 6px 9px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-1); display: flex; align-items: flex-end; border: 1px solid var(--border); background: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in srgb, var(--text-1) 8%, transparent) 9px 10px), var(--surface-solid); }
+    .lane.audio { height: 60px; align-items: center; background: var(--surface-2); border-radius: 9px; padding: 0 6px; gap: 2px; overflow: hidden; }
+    .lane.audio i { flex: 1; border-radius: 2px; background: var(--cyan); opacity: 0.7; }
+    .lane.sub { height: 30px; }
+    .lane.sub .chip { flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+    .playhead-wrap { position: absolute; top: -20px; bottom: 0; left: 64px; right: 0; pointer-events: none; }
+    .playhead-mover { width: 100%; height: 100%; animation: playhead 9s linear infinite; }
+    .playhead-mover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--text-1); }
+    .playhead-mover::after { content: ""; position: absolute; left: -6px; top: 0; border: 7px solid transparent; border-top-color: var(--text-1); }
+    @keyframes playhead { from { transform: translateX(0); } to { transform: translateX(100%); } }
+
+    /* ---------- S11 CHANNELS ---------- */
+    .s11grid { display: grid; grid-template-columns: 290px 1fr; gap: 20px; flex: 1; min-height: 0; }
+    .feeder { display: flex; flex-direction: column; gap: 9px; }
+    .feeder .core { display: flex; flex-direction: column; gap: 9px; }
+    .feeder .src-row { display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 8px 10px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border); }
+    .feeder .src-row i { width: 8px; height: 8px; border-radius: 50%; background: var(--fc); }
+    .spokes { position: relative; min-height: 430px; }
+    .spokes > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .corehub {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 250px; padding: 22px 18px; border-radius: 6px; text-align: center;
+      background: var(--surface-solid); border: 2px solid var(--text-1); box-shadow: var(--shadow-card);
+    }
+    .corehub b { font-size: 18px; display: block; } .corehub span { font-size: 12.5px; color: var(--text-2); display: block; margin-top: 6px; }
+    .chan {
+      position: absolute; transform: translate(-50%, -50%); width: 240px; padding: 14px 16px; border-radius: 18px;
+      background: var(--surface-solid); border: 1px solid color-mix(in srgb, var(--cc) 45%, transparent); box-shadow: var(--shadow-card);
+    }
+    .chan .big { font-size: 30px; font-weight: 800; color: var(--cc); line-height: 1; letter-spacing: -0.03em; }
+    .chan b { display: block; font-size: 15px; margin: 6px 0 3px; }
+    .chan span { font-size: 12px; color: var(--text-3); line-height: 1.4; display: block; }
+    .chan.web { width: 440px; display: grid; grid-template-columns: 180px 1fr; gap: 14px; align-items: center; padding: 10px 14px 10px 10px; }
+    .chan.web .shot { width: 100%; aspect-ratio: 1440 / 860; box-shadow: none; }
+    .chan.web b { margin-top: 0; }
+
+    /* ---------- S12 CASE STUDY SLIDER ---------- */
+    .compare { position: relative; flex: 1; min-height: 360px; border-radius: 20px; overflow: hidden; border: 1px solid var(--border); --pos: 50%; }
+    .pane { position: absolute; inset: 0; padding: 20px 26px; display: flex; flex-direction: column; gap: 12px; background: var(--surface-solid); }
+    .pane.after { clip-path: inset(0 0 0 var(--pos)); background: color-mix(in srgb, var(--emerald) 4%, var(--surface-solid)); }
+    .pane .tag { align-self: flex-start; }
+    .pane .after-tag { align-self: flex-end; }
+    .pane .line { display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: start; font-size: 14px; line-height: 1.5; }
+    .pane .line .k { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); padding-top: 3px; }
+    .bad { background: var(--rose-soft); box-shadow: inset 0 -2px 0 var(--rose); border-radius: 4px; padding: 0 3px; }
+    .good { background: var(--emerald-soft); box-shadow: inset 0 -2px 0 var(--emerald); border-radius: 4px; padding: 0 3px; }
+    .wbox { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .cmd { font-family: var(--font-mono); font-size: 12.5px; padding: 10px 14px; border-radius: 12px; background: var(--code-bg); color: #e2e8f0; border: 1px solid rgba(148,163,184,0.2); }
+    .handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; background: var(--text-1); transform: translateX(-1px); pointer-events: none; box-shadow: 0 0 18px rgba(255,255,255,0.4); }
+    .handle::after {
+      content: "⟷"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%;
+      display: grid; place-items: center; background: var(--text-1); color: var(--bg-0); font-weight: 800; font-size: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+    .compare input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+    .s12grid { display: grid; grid-template-columns: 1fr 330px; gap: 20px; flex: 1; min-height: 0; }
+    .realshot { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+    .realshot .shot { width: 100%; aspect-ratio: 900 / 800; }
+    .realshot figcaption { font-size: 13px; color: var(--text-3); line-height: 1.45; }
+    .compare-hint { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+    /* ---------- S13 QUALITY GAUGES ---------- */
+    .gauges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .gauge { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+    .gauge svg { width: 170px; height: 170px; }
+    .gauge .ring-bg { fill: none; stroke: var(--surface-2); stroke-width: 12; }
+    .gauge .ring { fill: none; stroke: var(--gc); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transform: rotate(-90deg); transform-origin: center; }
+    .slide.active .gauge .ring { animation: ringFill 1.4s var(--ease-out-expo) forwards; animation-delay: calc(var(--d) * 1ms + 300ms); }
+    @keyframes ringFill { to { stroke-dashoffset: var(--off, 0); } }
+    .gauge .num { font-size: 34px; font-weight: 800; fill: var(--text-1); }
+    .gauge .sub { font-family: var(--font-mono); font-size: 11px; fill: var(--text-3); }
+    .gauge b { font-size: 15px; } .gauge span { font-size: 12.5px; color: var(--text-3); line-height: 1.4; max-width: 220px; }
+    .gates3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .gates3 .core { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text-2); padding: 12px 16px; }
+    .gates3 code { font-family: var(--font-mono); color: var(--emerald); font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+    /* ---------- S14 ROADMAP METRO ---------- */
+    .metro { position: relative; padding: 10px 0 0; }
+    .metro svg { width: 100%; height: 70px; display: block; }
+    .stations { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-top: 4px; }
+    .station { text-align: center; font-size: 13px; line-height: 1.35; padding: 0 4px; }
+    .station b { display: block; font-size: 13.5px; }
+    .station span { font-size: 11.5px; color: var(--text-3); }
+    .station.done b { color: var(--emerald); }
+    .station.next b { color: var(--text-2); }
+    .demo { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; flex: 1; min-height: 0; }
+    .demo .core { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+    .demo-cta {
+      display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; padding: 22px 26px; border-radius: 6px;
+      background: var(--bg-1); border: 1px solid var(--border); position: relative; overflow: hidden;
+    }
+    .demo-cta .big { font-size: clamp(32px, 3.4vw, 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    .demo-cta .shot { width: 100%; aspect-ratio: 1440 / 640; max-height: 24vh; }
+    .demo-cta .live { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--rose); font-weight: 700; letter-spacing: 0.12em; }
+    .demo-cta .live i { width: 9px; height: 9px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 0 var(--rose); animation: livePing 1.6s infinite; }
+    @keyframes livePing { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rose) 60%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+
+    .notes-speaker { color: var(--amber); text-transform: none; letter-spacing: 0; font-weight: 600; margin-left: 10px; }
+
+    @media (max-width: 1024px) {
+      .s12grid, .s3grid, .s4grid, .s8grid, .s11grid, .demo, .s7row, .gauges, .gates3, .kpis { grid-template-columns: 1fr; }
+      .funnel, .stations, .pipe, .team { grid-template-columns: 1fr 1fr; }
+      .chan.web { grid-template-columns: 1fr; }
+      .spokes, .fan { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+      .spokes > svg { display: none; }
+      .chan, .corehub, .doc, .seal { position: static; transform: none; width: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+
+
+    /* ============ HARNESS DECK (slides riêng cho bài “Harness là gì”) ============ */
+    .s1h { display: grid; grid-template-columns: 1.25fr 1fr; gap: 30px; align-items: center; flex: 1; min-height: 0; }
+    .cover-sub { font-size: clamp(16px, 1.5vw, 21px); color: var(--text-2); line-height: 1.45; max-width: 760px; }
+    .orbit { width: 100%; max-height: 430px; }
+    .orbit .ochip rect { fill: var(--surface-solid); stroke: var(--border-strong); }
+    .orbit .ochip text { font-size: 13px; font-weight: 700; fill: var(--text-1); text-anchor: middle; }
+    .cover-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* 02 harness là gì */
+    .hw-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; flex: 1; min-height: 0; align-content: center; }
+    .decide { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; align-content: center; }
+    .decide h3 { grid-column: 1 / -1; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; font-family: var(--font-mono); color: var(--cyan); }
+    .decide li { list-style: none; display: flex; gap: 10px; align-items: flex-start; padding: 11px 13px; border-radius: 12px; background: var(--surface-1); border: 1px solid var(--border); font-size: 14px; font-weight: 600; line-height: 1.38; transition: border-color .25s, transform .3s var(--ease-spring); }
+    .decide li:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .decide li b { font-family: var(--font-mono); color: var(--cyan); font-size: 12px; padding-top: 2px; }
+    .equation { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; }
+    .eq-side { padding: 13px 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-solid); display: flex; flex-direction: column; gap: 4px; }
+    .eq-side b { font-size: 17px; }
+    .eq-side span { font-size: 13.5px; color: var(--text-2); }
+    .eq-side.model { border-color: color-mix(in srgb, var(--indigo) 45%, transparent); }
+    .eq-side.harness { border: 2px solid var(--cyan); background: color-mix(in srgb, var(--cyan) 7%, var(--surface-solid)); }
+    .eq-side.harness b { color: var(--cyan); }
+    .eq-plus { align-self: center; font-family: var(--font-mono); color: var(--text-3); font-weight: 800; font-size: 20px; }
+
+    /* 03 hai lớp */
+    .l2-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; flex: 1; min-height: 0; align-content: center; align-items: center; }
+    .shell { border-radius: 18px; padding: 16px 20px 20px; border: 1.5px dashed color-mix(in srgb, var(--indigo) 60%, transparent); background: var(--indigo-soft); display: flex; flex-direction: column; gap: 12px; }
+    .shell-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .shell-head b { font-size: 19px; }
+    .provides { display: flex; gap: 6px; flex-wrap: wrap; }
+    .plugin { border-radius: 14px; padding: 16px 18px; border: 2px solid var(--cyan); background: var(--surface-solid); display: flex; flex-direction: column; gap: 11px; animation: plugGlow 2.8s ease-in-out infinite; }
+    @keyframes plugGlow { 50% { box-shadow: 0 0 0 9px var(--cyan-soft); } }
+    .plugin .pn { font-size: 20px; font-weight: 800; color: var(--cyan); }
+    .plugin p { font-size: 13.5px; color: var(--text-2); line-height: 1.5; }
+    .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tool { font-family: var(--font-mono); font-size: 13px; padding: 9px 12px; border-radius: 10px; background: var(--code-bg); color: #e2e8f0; border: 1px solid rgba(148,163,184,.22); opacity: 0; transform: translateY(8px); }
+    .tool::before { content: "▸ "; color: #34d399; }
+    .slide.active .tool { animation: toolIn .5s var(--ease-out-expo) forwards; animation-delay: calc(var(--d) * 1ms + 450ms); }
+    @keyframes toolIn { to { opacity: 1; transform: none; } }
+    .hub { display: flex; flex-direction: column; gap: 0; justify-content: center; }
+    .hub-ch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .hub-ch .chip { justify-content: center; padding: 10px 6px; font-size: 13px; }
+    .hub svg { width: 100%; height: 60px; display: block; }
+    .hub-core { padding: 18px; border-radius: 8px; border: 2px solid var(--text-1); background: var(--surface-solid); text-align: center; }
+    .hub-core b { font-size: 17px; display: block; } .hub-core span { font-size: 12.5px; color: var(--text-3); }
+    .note-line { font-size: 13.2px; color: var(--text-2); border-left: 3px solid var(--amber); padding: 9px 13px; background: var(--amber-soft); border-radius: 0 10px 10px 0; line-height: 1.5; margin-top: 14px; }
+
+    /* 04 kiến trúc 4 lớp */
+    .stack { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; position: relative; padding-left: 34px; justify-content: center; }
+    .stack::before { content: ""; position: absolute; left: 12px; top: 10px; bottom: 10px; width: 2px; background: repeating-linear-gradient(180deg, var(--text-3) 0 6px, transparent 6px 12px); opacity: .6; }
+    .stack .packet { position: absolute; left: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 14px var(--cyan); animation: packetDown 4.2s ease-in-out infinite; }
+    @keyframes packetDown { 0% { top: 6px; opacity: 0; } 10%, 90% { opacity: 1; } 100% { top: calc(100% - 18px); opacity: 0; } }
+    .tier { display: grid; grid-template-columns: 200px 1.1fr 1fr; gap: 16px; align-items: center; padding: 13px 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-1); position: relative; transition: transform .3s var(--ease-spring), border-color .3s; }
+    .tier:hover { transform: translateX(6px); border-color: var(--tc); }
+    .tier::before { content: ""; position: absolute; left: -27px; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: var(--tc); transform: translateY(-50%); }
+    .tier .tn i { display: block; font-style: normal; font-family: var(--font-mono); font-size: 11px; color: var(--tc); letter-spacing: .14em; text-transform: uppercase; }
+    .tier .tn b { font-size: 19px; }
+    .tier .parts { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tier .job { font-size: 13.5px; color: var(--text-2); line-height: 1.45; }
+    .tier.key { border: 2px solid var(--cyan); background: color-mix(in srgb, var(--cyan) 8%, var(--surface-solid)); }
+    .tier .flag { position: absolute; right: 14px; top: -12px; background: var(--surface-solid); }
+    .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .pc > div { padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-solid); font-size: 14.5px; display: flex; gap: 12px; align-items: center; }
+    .pc > div.code-side { border-color: var(--cyan); }
+
+    /* 05 / 12 pipeline 6 bước */
+    .pipe.six { grid-template-columns: repeat(6, 1fr); }
+    .pipe.six::before { left: 8%; right: 8%; }
+    .pipe.six::after { content: ""; position: absolute; top: 18px; left: 8%; width: 12px; height: 12px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 14px var(--cyan); animation: tokenRun 7s ease-in-out infinite; }
+    @keyframes tokenRun { 0% { left: 8%; opacity: 0; } 6%, 94% { opacity: 1; } 100% { left: 92%; opacity: 0; } }
+    .pipe.six .pipe-step { opacity: 0; transform: translateY(14px); }
+    .slide.active .pipe.six .pipe-step { animation: toolIn .55s var(--ease-out-expo) forwards; animation-delay: calc(var(--d) * 1ms + 250ms); }
+    .pipe-step.gate .pipe-dot { border-color: var(--amber); color: var(--amber); background: color-mix(in srgb, var(--amber) 16%, var(--bg-1)); }
+    .pipe-step .st { font-family: var(--font-mono); font-size: 10.5px; color: var(--amber); }
+    .pipe-step .lock { position: absolute; top: -10px; right: calc(50% - 34px); font-size: 14px; }
+    .stops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .stops .card code { font-family: var(--font-mono); font-size: 12px; color: var(--amber); font-weight: 700; }
+
+    /* 06 brief + nguồn, 07 dàn ý + kiểm chứng */
+    .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; flex: 1; min-height: 0; align-content: center; }
+    .duo .core { display: flex; flex-direction: column; gap: 11px; }
+    .step-tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+    .duo h3 { font-size: 20px; font-weight: 800; }
+    .fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .field { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); display: flex; flex-direction: column; gap: 2px; }
+    .field i { font-style: normal; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-3); letter-spacing: .1em; text-transform: uppercase; }
+    .field span { font-size: 13.5px; font-weight: 600; }
+    .field.key { border-color: var(--amber); background: var(--amber-soft); }
+    .field.key i { color: var(--amber); }
+    .rule { display: flex; gap: 10px; align-items: flex-start; padding: 10px 13px; border-radius: 11px; font-size: 13.5px; line-height: 1.45; border: 1px solid color-mix(in srgb, var(--rose) 40%, transparent); background: var(--rose-soft); }
+    .rule.ok { border-color: color-mix(in srgb, var(--emerald) 40%, transparent); background: var(--emerald-soft); }
+    .rule.warn { border-color: color-mix(in srgb, var(--amber) 45%, transparent); background: var(--amber-soft); }
+    .rule > b:first-child { flex-shrink: 0; }
+    .src .dt { width: 8px; height: 8px; border-radius: 50%; background: var(--fc); display: inline-block; margin-right: 8px; }
+    .slide.active .src.reject { animation: rejectOut .6s var(--ease-out-expo) 1.4s forwards; }
+    @keyframes rejectOut { to { opacity: .42; text-decoration: line-through; border-color: var(--rose); } }
+    .scenes { display: flex; flex-direction: column; gap: 7px; }
+    .scene { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; font-size: 13.5px; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); }
+    .scene code { font-family: var(--font-mono); color: var(--cyan); font-weight: 700; font-size: 12px; }
+    .scene .muted { font-family: var(--font-mono); font-size: 12px; }
+    .gatebox { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-radius: 12px; border: 1.5px solid var(--amber); background: var(--amber-soft); flex-wrap: wrap; margin-top: auto; }
+    .gatebox code { color: var(--amber); font-family: var(--font-mono); font-weight: 700; font-size: 13px; }
+    .roles { display: grid; grid-template-columns: 1fr 22px 1fr 22px 1fr; align-items: stretch; gap: 6px; }
+    .role { padding: 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--rc) 45%, var(--border)); background: var(--surface-2); display: flex; flex-direction: column; gap: 5px; }
+    .role b { font-size: 15px; color: var(--rc); }
+    .role span { font-size: 12.5px; color: var(--text-2); line-height: 1.4; }
+    .roles .arrow-r { align-self: center; }
+    .checks { display: flex; flex-direction: column; gap: 7px; }
+    .check { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: center; font-size: 14px; padding: 9px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+    .check .tick { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--emerald-soft); color: var(--emerald); font-weight: 800; font-size: 13px; opacity: 0; transform: scale(.3); }
+    .slide.active .check .tick { animation: pinPop .45s var(--ease-spring) forwards; animation-delay: calc(var(--d) * 1ms + 600ms); }
+
+    /* 09 duyệt cuối + 4 file */
+    .fin { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; flex: 1; min-height: 0; align-content: center; }
+    .fin .core { display: flex; flex-direction: column; gap: 10px; }
+    .fin .shot { width: 100%; max-height: 210px; }
+    .fan.f4 { flex: 0 0 auto; min-height: 330px; }
+    .fan.f4 .doc { width: 215px; height: 240px; }
+    .fan.f4 .doc .fn { font-size: 13px; }
+
+    /* 10 media */
+    .media { display: grid; grid-template-columns: 1.35fr 54px .8fr 54px 1fr; align-items: center; gap: 8px; flex: 1; min-height: 0; }
+    .media .core { display: flex; flex-direction: column; gap: 10px; }
+    .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .thumb { aspect-ratio: 16 / 9; border-radius: 6px; border: 1px solid var(--border); position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 4px 6px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--text-1);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--tc) 32%, var(--surface-solid)), var(--surface-solid)); }
+    .thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.18) 50%, transparent 70%); transform: translateX(-100%); animation: shimmer 2.8s ease-in-out infinite; animation-delay: calc(var(--d) * 1ms); }
+    @keyframes shimmer { 60%, 100% { transform: translateX(100%); } }
+    .media .lane.audio { height: 56px; }
+    .media .arrow-r { width: 100%; }
+    .ffbox { position: relative; aspect-ratio: 1; max-width: 220px; width: 100%; justify-self: center; display: grid; place-items: center; text-align: center; }
+    .ffbox .ring { position: absolute; inset: 0; border-radius: 50%; border: 2px dashed var(--cyan); animation: spin 12s linear infinite; }
+    .ffbox .ring2 { position: absolute; inset: 14%; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--cyan-soft); }
+    .ffbox b { position: relative; font-size: 22px; font-weight: 800; } .ffbox span { position: relative; display: block; font-size: 12px; color: var(--text-3); }
+    .outs { display: flex; flex-direction: column; gap: 10px; }
+    .out { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface-solid); border: 1px solid color-mix(in srgb, var(--oc) 45%, var(--border)); opacity: 0; transform: translateX(-14px); }
+    .slide.active .out { animation: toolIn .5s var(--ease-out-expo) forwards; animation-delay: calc(var(--d) * 1ms + 700ms); }
+    .out b { font-family: var(--font-mono); color: var(--oc); font-size: 15px; min-width: 76px; }
+    .out span { font-size: 13px; color: var(--text-2); }
+    .gone { text-decoration: line-through; opacity: .7; }
+
+    /* 11 cơ chế */
+    .mechs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; flex: 1; min-height: 0; align-content: center; }
+    .mech .no { font-family: var(--font-mono); font-size: 11px; color: var(--mc); letter-spacing: .1em; }
+    .mech .card-title { color: var(--text-1); }
+    .mech .ex { font-size: 13px; color: var(--text-2); line-height: 1.45; }
+    .mech .why { margin-top: auto; font-size: 12.5px; color: var(--mc); font-weight: 600; padding-top: 8px; border-top: 1px solid var(--border); position: relative; z-index: 1; }
+    .mech { border-top: 3px solid var(--mc); }
+
+    /* 12 hủy duyệt */
+    .vstep-wrap { position: relative; }
+    .vstamp { position: absolute; top: -6px; left: 50%; z-index: 3; padding: 5px 12px; border-radius: 6px; border: 3px double var(--rose); color: var(--rose); font-family: var(--font-mono); font-weight: 800; font-size: 12.5px; white-space: nowrap; background: color-mix(in srgb, var(--bg-0) 85%, transparent); transform: translateX(-50%) rotate(-8deg); opacity: 0; }
+    .slide.active .vstamp { animation: vStamp .55s var(--ease-spring) 2.1s forwards; }
+    @keyframes vStamp { from { opacity: 0; transform: translateX(-50%) rotate(-8deg) scale(2.4); } to { opacity: 1; transform: translateX(-50%) rotate(-8deg) scale(1); } }
+    .slide.active .pipe-step.voided .pipe-dot { animation: voidDot .4s ease 2.2s forwards; }
+    .pipe-step.ok .pipe-dot { border-color: var(--emerald); color: var(--emerald); background: color-mix(in srgb, var(--emerald) 16%, var(--bg-1)); }
+    .pipe-step.edit .pipe-dot { border-color: var(--rose); color: var(--rose); }
+    @keyframes voidDot { to { border-color: var(--rose); color: var(--rose); background: color-mix(in srgb, var(--rose) 16%, var(--bg-1)); } }
+
+    /* 13 kết */
+    .end { display: flex; flex-direction: column; gap: 22px; justify-content: center; flex: 1; }
+    .end h2 { font-size: clamp(34px, 4.2vw, 62px); font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; }
+    .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .trio > div { padding: 16px 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-solid); border-top: 3px solid var(--tc); }
+    .trio b { display: block; font-size: 17px; color: var(--tc); margin-bottom: 4px; }
+    .trio span { font-size: 13.5px; color: var(--text-2); line-height: 1.45; }
+
+    @media (max-width: 1024px) {
+      .s1h, .hw-grid, .l2-grid, .duo, .fin, .media, .mechs, .stops, .pc, .equation, .trio, .roles, .decide { grid-template-columns: 1fr; }
+      .tier { grid-template-columns: 1fr; }
+      .pipe.six { grid-template-columns: 1fr 1fr; }
+      .fan.f4 .doc { position: static; transform: none; width: auto; height: auto; }
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Animated Ambient Background -->
+  <div class="deck-backdrop"></div>
+  <div id="laserDot" class="laser-dot"></div>
+  <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+
+  <!-- Top Navigation Chrome -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">SH</div>
+      <span>YouTube Script Harness</span>
+      <span class="brand-sub">AI sản xuất video có kiểm chứng &amp; phê duyệt của con người</span>
+    </div>
+    <div class="toolbar">
+      <button class="tool-btn" id="btnTransition" title="Đổi hiệu ứng chuyển cảnh giữa các Slide (X)">
+        <span id="transitionLabel">Hiệu ứng: 3D Glide</span> <span class="kbd">X</span>
+      </button>
+      <button class="tool-btn" id="btnLaser" title="Bật/tắt con trỏ Laser thuyết trình (L)">
+        <span>Laser</span> <span class="kbd">L</span>
+      </button>
+      <button class="tool-btn" id="btnOverview" title="Xem toàn bộ slide (G)">
+        <span>Danh mục</span> <span class="kbd">G</span>
+      </button>
+      <button class="tool-btn" id="btnNotes" title="Bật/tắt kịch bản thuyết trình (N)">
+        <span>Lời dẫn</span> <span class="kbd">N</span>
+      </button>
+      <button class="tool-btn" id="btnTheme" title="Đổi giao diện Sáng / Tối (T)">
+        <span id="themeLabel">Sáng</span> <span class="kbd">T</span>
+      </button>
+      <button class="tool-btn" id="btnFullscreen" title="Toàn màn hình (F)">
+        <span>Full</span> <span class="kbd">F</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Presentation Stage -->
+  <main class="stage" id="stage">
+
+    <!-- ==================== 01 COVER ==================== -->
+    <section class="slide s1 active" data-title="YouTube Script Harness" data-sub="Hệ thống AI hỗ trợ sản xuất video có kiểm chứng và phê duyệt của con người" data-notes="Dự án của em là YouTube Script Harness, một agent harness chuyên biệt cho quy trình sản xuất kịch bản và video YouTube. Nói gọn: đây là hệ thống AI hỗ trợ sản xuất video có kiểm chứng và có phê duyệt của con người. Hình bên phải tóm tắt ý tưởng: ở giữa là model AI, phần suy luận và tạo nội dung. Bao quanh nó là harness, lớp phần mềm cung cấp công cụ, giữ trạng thái, kiểm chứng và buộc dừng chờ người duyệt. Bài trình bày đi theo thứ tự: harness là gì, kiến trúc hệ thống, rồi cách nó kiểm soát AI.">
+      <div class="s1h">
+        <div class="s1copy">
+          <div class="slate anim-item">
+            <span><i>Dự án</i>Script Harness</span>
+            <span><i>Chạy trên</i>DeepSeek Harness · Web · CLI</span>
+            <span><i>Lõi</i>TypeScript · Zod</span>
+          </div>
+          <h1 class="anim-item">YouTube Script <span class="grad-text">Harness</span></h1>
+          <p class="cover-sub anim-item">Hệ thống AI hỗ trợ sản xuất video <strong>có kiểm chứng</strong> và <strong>phê duyệt của con người</strong>.</p>
+          <div class="tagline anim-item"><b>AI tạo nội dung.</b><b>Code kiểm soát.</b><b>Người dùng quyết định.</b></div>
+          <div class="cover-chips anim-item">
+            <span class="chip amber">🔒 2 cổng duyệt bắt buộc</span>
+            <span class="chip cyan">Đối chiếu phát biểu với nguồn</span>
+            <span class="chip emerald">Tài liệu + video MP4</span>
+          </div>
+        </div>
+        <svg class="orbit anim-item" viewBox="0 0 420 420" aria-label="Model nằm trong harness">
+          <circle cx="210" cy="210" r="188" class="spin-slow" style="fill:none;stroke:var(--border-strong);stroke-width:1.5;stroke-dasharray:4 9"/>
+          <circle cx="210" cy="210" r="134" style="fill:var(--cyan-soft);stroke:var(--cyan);stroke-width:1.5"/>
+          <circle cx="210" cy="210" r="134" class="pulse" style="fill:none;stroke:var(--cyan);stroke-width:1.5"/>
+          <text x="210" y="104" style="font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.16em;fill:var(--cyan);text-anchor:middle">HARNESS</text>
+          <circle cx="210" cy="210" r="70" style="fill:var(--surface-solid);stroke:var(--indigo);stroke-width:2"/>
+          <text x="210" y="207" style="font-size:22px;font-weight:800;fill:var(--text-1);text-anchor:middle">Model</text>
+          <text x="210" y="228" style="font-size:11px;fill:var(--text-3);text-anchor:middle">suy luận · tạo nội dung</text>
+          <g class="ochip pop" style="--d:200"><rect x="26" y="61" width="100" height="30" rx="15"/><text x="76" y="81">Công cụ</text></g>
+          <g class="ochip pop" style="--d:380"><rect x="294" y="61" width="100" height="30" rx="15"/><text x="344" y="81">Trạng thái</text></g>
+          <g class="ochip pop" style="--d:560"><rect x="294" y="329" width="100" height="30" rx="15"/><text x="344" y="349">Kiểm chứng</text></g>
+          <g class="ochip pop" style="--d:740"><rect x="26" y="329" width="100" height="30" rx="15"/><text x="76" y="349">Duyệt</text></g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ==================== 02 HARNESS LÀ GÌ ==================== -->
+    <section class="slide" data-title="Harness là gì?" data-sub="Model sinh câu trả lời; harness tổ chức và kiểm soát cách model làm việc" data-notes="Model AI nhận đầu vào và sinh câu trả lời, nhưng bản thân model không bảo đảm nó luôn làm đúng quy trình. Ví dụ bên trái: nếu chỉ nhắn “Tìm tin công nghệ tuần này rồi làm video”, AI có thể viết ngay kịch bản khi chưa đọc đủ nguồn, đưa ra thông tin thiếu bằng chứng, hoặc tự bỏ qua bước duyệt. Harness là lớp phần mềm bao quanh model, cung cấp công cụ và kiểm soát cách model thực hiện công việc. Trong dự án của em, harness quyết định sáu việc ở cột phải: AI được gọi công cụ nào, khi nào được viết kịch bản, thông tin nào phải kiểm chứng, khi nào phải dừng chờ người duyệt, đã được xuất tài liệu hay dựng video chưa, và khi gặp lỗi thì lưu trạng thái và tiếp tục ra sao. Tóm lại: model là thành phần suy luận và tạo nội dung; harness là thành phần tổ chức công việc, quản lý trạng thái và kiểm soát điều kiện thực thi.">
+      <header class="head anim-item">
+        <span class="kicker">01 · Khái niệm</span>
+        <h2 class="hx">Model biết viết. <span class="grad-text">Harness bắt nó làm đúng quy trình.</span></h2>
+      </header>
+      <div class="hw-grid">
+        <div class="bezel anim-item"><div class="core chatwin">
+          <div class="chatbar"><i></i><i></i><i></i><span>chỉ có model · không có harness (ví dụ minh họa)</span></div>
+          <div class="bubble-u">Tìm tin công nghệ tuần này rồi làm video.</div>
+          <div class="bubble-a">
+            <div class="ttl">Kịch bản: 5 tin công nghệ nổi bật tuần này</div>
+            <div><span class="flaw" style="--d:400">Viết ngay sau khi lướt vài tiêu đề</span><span class="pin" style="--d:400">1</span> — chưa đọc đủ nguồn.</div>
+            <div><span class="flaw" style="--d:900">“Công cụ X nhanh gấp 3 lần đối thủ.”</span><span class="pin" style="--d:900">2</span> — không kèm bằng chứng.</div>
+            <div><span class="flaw" style="--d:1400">“Kịch bản đã xong, sẵn sàng đăng.”</span><span class="pin" style="--d:1400">3</span> — tự bỏ qua bước duyệt.</div>
+          </div>
+        </div></div>
+        <ul class="decide">
+          <h3 class="anim-item">Harness quyết định</h3>
+          <li class="anim-item"><b>01</b>AI được gọi những công cụ nào</li>
+          <li class="anim-item"><b>02</b>Khi nào được viết kịch bản</li>
+          <li class="anim-item"><b>03</b>Thông tin nào phải kiểm chứng</li>
+          <li class="anim-item"><b>04</b>Khi nào phải dừng để người duyệt</li>
+          <li class="anim-item"><b>05</b>Đã được xuất tài liệu, dựng video chưa</li>
+          <li class="anim-item"><b>06</b>Gặp lỗi thì lưu trạng thái, tiếp tục ra sao</li>
+        </ul>
+      </div>
+      <div class="equation anim-item">
+        <div class="eq-side model"><span class="label-xs">Model</span><b>Suy luận và tạo nội dung</b></div>
+        <div class="eq-plus">+</div>
+        <div class="eq-side harness"><span class="label-xs">Harness</span><b>Tổ chức công việc · quản lý trạng thái · kiểm soát điều kiện thực thi</b></div>
+      </div>
+    </section>
+
+    <!-- ==================== 03 HAI LỚP HARNESS ==================== -->
+    <section class="slide" data-title="Hai lớp harness" data-sub="DeepSeek Harness là nền tảng chạy agent; YouTube Script Harness là harness nghiệp vụ dạng plugin" data-notes="Hệ thống có hai lớp harness. Lớp ngoài là DeepSeek Harness: nền tảng chạy agent, cung cấp giao diện chat, kết nối model và cơ chế gọi tool. Lớp trong là YouTube Script Harness, harness nghiệp vụ do nhóm em xây dựng, chuyên điều phối quy trình sản xuất kịch bản và video. Nó được tích hợp vào DeepSeek Harness dưới dạng plugin, cung cấp các tool như ysh_scan_news, ysh_start, ysh_approve_outline và ysh_render_video. Ngoài plugin, dự án còn có Web Studio và CLI; cả ba giao diện dùng chung một phần xử lý nghiệp vụ, nên luật kiểm soát giống nhau dù chạy từ đâu. Lưu ý: tên DeepSeek Harness không có nghĩa hệ thống chỉ dùng model DeepSeek. Khi chạy qua plugin, phần tạo nội dung có thể dùng model đang được cấu hình trong phiên DeepSeek Harness.">
+      <header class="head anim-item">
+        <span class="kicker">02 · Hai lớp</span>
+        <h2 class="hx">Nền tảng chạy agent. <span class="grad-text">Bên trong là harness nghiệp vụ.</span></h2>
+      </header>
+      <div class="l2-grid">
+        <div class="shell anim-item">
+          <div class="shell-head">
+            <div><span class="label-xs">Lớp ngoài · nền tảng</span><br/><b>DeepSeek Harness</b></div>
+            <div class="provides"><span class="chip indigo">Giao diện chat</span><span class="chip indigo">Kết nối model</span><span class="chip indigo">Cơ chế gọi tool</span></div>
+          </div>
+          <div class="plugin">
+            <div><span class="label-xs">Lớp trong · plugin do nhóm xây dựng</span><div class="pn">YouTube Script Harness</div></div>
+            <p>Harness nghiệp vụ: điều phối quy trình sản xuất kịch bản và video.</p>
+            <div class="tools">
+              <span class="tool" style="--d:0">ysh_scan_news</span>
+              <span class="tool" style="--d:150">ysh_start</span>
+              <span class="tool" style="--d:300">ysh_approve_outline</span>
+              <span class="tool" style="--d:450">ysh_render_video</span>
+            </div>
+          </div>
+        </div>
+        <div class="hub anim-item">
+          <span class="label-xs" style="margin-bottom:10px">3 giao diện · 1 lõi</span>
+          <div class="hub-ch"><span class="chip cyan">DSH plugin</span><span class="chip">Web Studio</span><span class="chip">CLI</span></div>
+          <svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
+            <path class="flow-line" d="M50 0 C50 34 150 26 150 60" style="fill:none;stroke:var(--cyan);stroke-width:2" vector-effect="non-scaling-stroke"/>
+            <path class="flow-line" d="M150 0 L150 60" style="fill:none;stroke:var(--cyan);stroke-width:2" vector-effect="non-scaling-stroke"/>
+            <path class="flow-line" d="M250 0 C250 34 150 26 150 60" style="fill:none;stroke:var(--cyan);stroke-width:2" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div class="hub-core"><b>Phần xử lý nghiệp vụ dùng chung</b><span>workflow · trạng thái phiên · quy tắc kiểm tra</span></div>
+          <div class="note-line"><b>Lưu ý:</b> tên “DeepSeek Harness” không có nghĩa chỉ dùng model DeepSeek. Qua plugin, nội dung có thể do model đang cấu hình trong phiên tạo ra.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 04 KIẾN TRÚC 4 LỚP ==================== -->
+    <section class="slide" data-title="Kiến trúc 4 lớp" data-sub="Logic nghiệp vụ nằm ở lớp điều phối, không nằm trong system prompt" data-notes="Kiến trúc chia thành bốn lớp. Lớp giao diện gồm chat của DeepSeek Harness, Web Studio và CLI: nhận yêu cầu, hiển thị kết quả và nhận quyết định duyệt. Lớp điều phối gồm workflow TypeScript, trạng thái phiên và quy tắc kiểm tra: quyết định bước nào được thực hiện. Lớp AI và nguồn dữ liệu gồm model ngôn ngữ, Tavily, GitHub Releases, GitHub Trending: tìm nguồn, lập dàn ý, viết và kiểm chứng. Lớp media gồm 9Router, Windows TTS và FFmpeg: tạo ảnh, giọng đọc và ghép video. Điểm đáng chú ý là logic nghiệp vụ nằm trong lớp điều phối, thay vì viết toàn bộ quy trình trong một system prompt. Prompt hướng dẫn AI cách làm việc. Code kiểm tra AI có đáp ứng điều kiện để đi tiếp hay không.">
+      <header class="head anim-item">
+        <span class="kicker">03 · Kiến trúc</span>
+        <h2 class="hx">4 lớp. <span class="grad-text">Luật nằm ở lớp điều phối.</span></h2>
+      </header>
+      <div class="stack">
+        <span class="packet" aria-hidden="true"></span>
+        <div class="tier anim-item" style="--tc:var(--indigo)"><div class="tn"><i>Lớp 1</i><b>Giao diện</b></div><div class="parts"><span class="chip">DeepSeek Harness chat</span><span class="chip">Web Studio</span><span class="chip">CLI</span></div><div class="job">Nhận yêu cầu, hiển thị kết quả, nhận quyết định duyệt</div></div>
+        <div class="tier key anim-item" style="--tc:var(--cyan)"><span class="flag chip cyan">Logic nghiệp vụ ở đây</span><div class="tn"><i>Lớp 2</i><b>Điều phối</b></div><div class="parts"><span class="chip cyan">Workflow TypeScript</span><span class="chip cyan">Trạng thái phiên</span><span class="chip cyan">Quy tắc kiểm tra</span></div><div class="job">Quyết định bước nào được thực hiện</div></div>
+        <div class="tier anim-item" style="--tc:var(--emerald)"><div class="tn"><i>Lớp 3</i><b>AI &amp; nguồn</b></div><div class="parts"><span class="chip">Model ngôn ngữ</span><span class="chip">Tavily</span><span class="chip">GitHub Releases</span><span class="chip">GitHub Trending</span></div><div class="job">Tìm nguồn, lập dàn ý, viết và kiểm chứng</div></div>
+        <div class="tier anim-item" style="--tc:var(--amber)"><div class="tn"><i>Lớp 4</i><b>Media</b></div><div class="parts"><span class="chip">9Router</span><span class="chip">Windows TTS</span><span class="chip">FFmpeg</span></div><div class="job">Tạo ảnh, giọng đọc và ghép video</div></div>
+      </div>
+      <div class="pc anim-item">
+        <div><span class="chip indigo mono">Prompt</span><span>hướng dẫn AI <b>cách làm việc</b>.</span></div>
+        <div class="code-side"><span class="chip cyan mono">Code</span><span>kiểm tra AI <b>có đủ điều kiện đi tiếp</b> hay không.</span></div>
+      </div>
+    </section>
+
+    <!-- ==================== 05 LUỒNG 6 BƯỚC ==================== -->
+    <section class="slide" data-title="Luồng xử lý 6 bước" data-sub="Ba điểm dừng: thiếu góc nhìn, duyệt dàn ý, duyệt cuối" data-notes="Đây là toàn bộ luồng xử lý, gồm sáu bước. Một: nhận yêu cầu và thu thập brief. Hai: thu thập nguồn. Ba: lập dàn ý và chờ duyệt. Bốn: viết và kiểm chứng. Năm: duyệt cuối. Sáu: xuất tài liệu và dựng video. Chấm sáng chạy trên dải là phiên làm việc đi qua từng bước. Các ô màu vàng là nơi phiên bắt buộc dừng chờ người dùng. Hàng dưới là ba điểm dừng đó: thiếu góc nhìn của người sáng tạo thì dừng hỏi; có dàn ý thì dừng ở AWAITING_OUTLINE_APPROVAL; có bản nháp đã kiểm chứng thì dừng chờ duyệt cuối. Các slide sau đi vào từng bước.">
+      <header class="head anim-item">
+        <span class="kicker">04 · Luồng xử lý</span>
+        <h2 class="hx">6 bước. <span class="c-amber">AI không tự đi qua cổng.</span></h2>
+      </header>
+      <div class="pipe six">
+        <div class="pipe-step" style="--d:0"><div class="pipe-dot">01</div><b>Brief</b><span>Chủ đề, người xem, thời lượng, góc nhìn</span></div>
+        <div class="pipe-step" style="--d:150"><div class="pipe-dot">02</div><b>Thu thập nguồn</b><span>GitHub, Tavily, lưu nội dung + link</span></div>
+        <div class="pipe-step gate" style="--d:300"><span class="lock">🔒</span><div class="pipe-dot">03</div><b>Dàn ý</b><span>Chia cảnh, chờ duyệt</span></div>
+        <div class="pipe-step" style="--d:450"><div class="pipe-dot">04</div><b>Viết + kiểm chứng</b><span>Writer, Verifier, code đối chiếu</span></div>
+        <div class="pipe-step gate" style="--d:600"><span class="lock">🔒</span><div class="pipe-dot">05</div><b>Duyệt cuối</b><span>Kịch bản, bằng chứng, cảnh báo</span></div>
+        <div class="pipe-step" style="--d:750"><div class="pipe-dot">06</div><b>Xuất + dựng video</b><span>4 file, MP4 + SRT</span></div>
+      </div>
+      <div class="stops">
+        <div class="card highlight-amber anim-item"><div class="card-title">⏸ Thiếu góc nhìn</div><div class="card-text">Không có <code>creatorAngle</code>: dừng hỏi bổ sung, <b>chưa được viết</b> kịch bản.</div></div>
+        <div class="card highlight-amber anim-item"><div class="card-title">🔒 Cổng 1 · Dàn ý</div><div class="card-text">Dừng tại <code>AWAITING_OUTLINE_APPROVAL</code>. Đồng ý hoặc yêu cầu sửa.</div></div>
+        <div class="card highlight-amber anim-item"><div class="card-title">🔒 Cổng 2 · Duyệt cuối</div><div class="card-text">Cảnh báo còn mở thì phải sửa, hoặc giữ kèm lý do do <b>người dùng</b> đưa ra.</div></div>
+      </div>
+    </section>
+
+    <!-- ==================== 06 BƯỚC 1–2 ==================== -->
+    <section class="slide" data-title="Bước 1–2: Brief và nguồn" data-sub="Thiếu creatorAngle thì dừng; mục chỉ có đoạn giới thiệu ngắn bị loại" data-notes="Bước một: người dùng cung cấp chủ đề, đối tượng người xem, thời lượng và góc nhìn riêng của người sáng tạo. Ví dụ: làm video về các công cụ AI dành cho lập trình viên, cho sinh viên công nghệ thông tin, theo góc nhìn dễ áp dụng vào đồ án. Nếu thiếu thông tin cần thiết, hệ thống hỏi bổ sung. Đặc biệt, thiếu creatorAngle thì phiên phải dừng để thu thập góc nhìn, chưa được viết kịch bản. Bước hai: với luồng bản tin công nghệ, agent gọi các tool quản lý và quét nguồn: ysh_news_sources để xem hoặc quản lý nguồn, ysh_scan_news để quét theo tuần hoặc khoảng ngày, ysh_news để đọc các mục đã thu thập. Nguồn hỗ trợ gồm GitHub Releases, GitHub Trending và website qua Tavily Search cộng Extract. Hệ thống lưu nội dung và đường dẫn nguồn để dùng về sau. Mục nào chỉ có đoạn giới thiệu ngắn, chưa đọc được nội dung đầy đủ, thì không đủ điều kiện đưa vào bản tin.">
+      <header class="head anim-item">
+        <span class="kicker">05 · Bước 1–2</span>
+        <h2 class="hx">Chưa đủ thông tin thì <span class="c-amber">chưa được viết.</span></h2>
+      </header>
+      <div class="duo">
+        <div class="bezel anim-item"><div class="core">
+          <span class="step-tag">Bước 1 · Nhận yêu cầu, thu thập brief</span>
+          <div class="bubble-u" style="align-self:stretch">“Làm video về các công cụ AI dành cho lập trình viên, dành cho sinh viên CNTT, theo góc nhìn dễ áp dụng vào đồ án.”</div>
+          <div class="fields">
+            <div class="field"><i>Chủ đề</i><span>Công cụ AI cho lập trình viên</span></div>
+            <div class="field"><i>Người xem</i><span>Sinh viên CNTT</span></div>
+            <div class="field"><i>Thời lượng</i><span>Do người dùng đặt</span></div>
+            <div class="field key"><i>creatorAngle</i><span>Dễ áp dụng vào đồ án</span></div>
+          </div>
+          <div class="rule warn"><b>⏸</b><span>Thiếu <code class="inline-code">creatorAngle</code>: phiên <b>dừng để hỏi góc nhìn</b>, chưa được viết kịch bản.</span></div>
+        </div></div>
+        <div class="bezel anim-item"><div class="core">
+          <span class="step-tag">Bước 2 · Thu thập nguồn (luồng bản tin)</span>
+          <div class="code-box"><span class="kw">ysh_news_sources</span> <span class="cm"># xem / quản lý nguồn</span><br/><span class="kw">ysh_scan_news</span>    <span class="cm"># quét theo tuần hoặc khoảng ngày</span><br/><span class="kw">ysh_news</span>         <span class="cm"># đọc các mục đã thu thập</span></div>
+          <div class="srcs" style="display:flex;flex-direction:column;gap:7px">
+            <div class="src"><span><span class="dt" style="--fc:var(--emerald)"></span>GitHub Releases</span><span class="o">đọc đủ nội dung ✓</span></div>
+            <div class="src"><span><span class="dt" style="--fc:var(--cyan)"></span>GitHub Trending</span><span class="o">đọc đủ nội dung ✓</span></div>
+            <div class="src"><span><span class="dt" style="--fc:var(--indigo)"></span>Website · Tavily Search + Extract</span><span class="o">đọc đủ nội dung ✓</span></div>
+            <div class="src reject"><span><span class="dt" style="--fc:var(--rose)"></span>Mục chỉ có đoạn giới thiệu ngắn</span><span class="o">loại ✗</span></div>
+          </div>
+          <div class="rule ok"><b>✓</b><span>Lưu <b>nội dung + đường dẫn nguồn</b> để kiểm chứng ở các bước sau.</span></div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ==================== 07 BƯỚC 3–4 ==================== -->
+    <section class="slide" data-title="Bước 3–4: Dàn ý, viết, kiểm chứng" data-sub="Duyệt dàn ý rồi mới viết; code đối chiếu lại kết quả của Verifier" data-notes="Bước ba: harness tổ chức nội dung thành các cảnh, mỗi cảnh có mục đích và thời lượng dự kiến. Danh sách cảnh bên trái chỉ là ví dụ minh họa. Sau đó phiên dừng tại AWAITING_OUTLINE_APPROVAL. Người dùng có thể đồng ý hoặc yêu cầu sửa. Chỉ sau khi người dùng duyệt, hệ thống mới chuyển sang viết bản nháp. Bước bốn: model thực hiện ba vai trò. Outline lập dàn ý. Writer viết lời dẫn và gợi ý hình ảnh cho từng cảnh. Verifier trích xuất phát biểu và đối chiếu với nguồn. Đây là các vai trò logic trong workflow, không nhất thiết là ba model hay ba agent chạy độc lập. Sau đó harness còn kiểm tra kết quả bằng code: ID nguồn có tồn tại không, đoạn trích có khớp nội dung nguồn không, và các nguồn có thực sự độc lập không.">
+      <header class="head anim-item">
+        <span class="kicker">06 · Bước 3–4</span>
+        <h2 class="hx">AI viết và tự kiểm. <span class="grad-text">Code kiểm lại lần nữa.</span></h2>
+      </header>
+      <div class="duo">
+        <div class="bezel anim-item"><div class="core">
+          <span class="step-tag">Bước 3 · Lập dàn ý (ví dụ minh họa)</span>
+          <div class="scenes">
+            <div class="scene"><code>S01</code><span>Mở đầu: vì sao sinh viên cần công cụ AI</span><span class="muted">~0:30</span></div>
+            <div class="scene"><code>S02</code><span>Nhóm công cụ hỗ trợ viết code</span><span class="muted">~1:30</span></div>
+            <div class="scene"><code>S03</code><span>Áp dụng vào đồ án: quy trình gợi ý</span><span class="muted">~1:30</span></div>
+            <div class="scene"><code>S04</code><span>Lưu ý khi dùng và kết luận</span><span class="muted">~0:30</span></div>
+          </div>
+          <div class="gatebox"><span>🔒 <code>AWAITING_OUTLINE_APPROVAL</code></span><span style="display:flex;gap:6px"><span class="chip emerald">Đồng ý</span><span class="chip rose">Yêu cầu sửa</span></span></div>
+        </div></div>
+        <div class="bezel anim-item"><div class="core">
+          <span class="step-tag">Bước 4 · Viết và kiểm chứng</span>
+          <div class="roles">
+            <div class="role" style="--rc:var(--indigo)"><b>Outline</b><span>Lập dàn ý</span></div>
+            <div class="arrow-r"></div>
+            <div class="role" style="--rc:var(--cyan)"><b>Writer</b><span>Lời dẫn + gợi ý hình từng cảnh</span></div>
+            <div class="arrow-r"></div>
+            <div class="role" style="--rc:var(--emerald)"><b>Verifier</b><span>Trích phát biểu, đối chiếu nguồn</span></div>
+          </div>
+          <p class="muted" style="font-size:12.5px">Vai trò logic trong workflow, không nhất thiết là 3 model hay 3 agent độc lập.</p>
+          <span class="label-xs">Code kiểm tra lại</span>
+          <div class="checks">
+            <div class="check"><span class="tick" style="--d:0">✓</span><span>ID nguồn có tồn tại không?</span></div>
+            <div class="check"><span class="tick" style="--d:250">✓</span><span>Đoạn trích có khớp nội dung nguồn không?</span></div>
+            <div class="check"><span class="tick" style="--d:500">✓</span><span>Các nguồn có thực sự độc lập không?</span></div>
+          </div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ==================== 08 STATE MACHINE (reuse) ==================== -->
+    <section class="slide" data-title="Máy trạng thái" data-sub="Bấm vào từng trạng thái để xem nó được phép đi tới đâu" data-notes="Thứ tự sáu bước vừa rồi không nằm trong prompt mà nằm trong máy trạng thái bằng code. Mỗi trạng thái chỉ được chuyển sang các trạng thái được cho phép. Đường xanh là luồng bình thường. Các ô viền vàng có ổ khóa là nơi phiên dừng chờ người dùng: chờ góc nhìn, duyệt dàn ý và duyệt cuối. Ví dụ em bấm vào AWAITING_OUTLINE_APPROVAL: từ đây chỉ có thể lập lại dàn ý, sang viết nháp, hoặc dừng an toàn. Không có đường nào nhảy thẳng tới xuất file. Trạng thái được lưu theo từng phiên, nên khi gián đoạn có thể tiếp tục từ chỗ đã dừng.">
+      <header class="head anim-item">
+        <span class="kicker">07 · Điều phối bằng code</span>
+        <h2 class="hx">Máy trạng thái: <span class="c-amber">không có đường tắt.</span></h2>
+      </header>
+      <div class="smwrap anim-item">
+        <svg id="smSvg" viewBox="0 0 1200 420" aria-label="Sơ đồ máy trạng thái"></svg>
+        <div class="smdetail">
+          <div><div class="t" id="smDetailTitle">Bấm vào một trạng thái</div><div class="smlegend" style="margin-top:6px"><span class="chip amber">🔒 chờ người dùng</span><span class="chip cyan">checkpoint</span><span class="chip rose">dừng an toàn</span></div></div>
+          <div class="d" id="smDetailDesc">Đường xanh là luồng bình thường. Bấm vào một ô để xem các bước nó được phép đi tiếp.</div>
+          <div class="next" id="smDetailNext"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 09 BƯỚC 5 DUYỆT CUỐI + XUẤT ==================== -->
+    <section class="slide" data-title="Bước 5–6: Duyệt cuối và xuất tài liệu" data-sub="AI không được tự tạo quyết định thay người dùng" data-notes="Bước năm: hệ thống trình bày kịch bản, bằng chứng và các cảnh báo để người dùng quyết định. Nếu vẫn còn thông tin chưa đủ bằng chứng, người dùng cần yêu cầu sửa, hoặc đưa ra quyết định giữ nội dung kèm lý do. AI không được tự tạo quyết định thay người dùng. Bước sáu: sau khi được duyệt cuối, hệ thống có thể xuất bốn file. script.md là kịch bản. evidence.md là bằng chứng và nguồn đối chiếu. youtube-metadata.md là tiêu đề và mô tả. run-report.json là báo cáo phiên chạy.">
+      <header class="head anim-item">
+        <span class="kicker">08 · Bước 5–6</span>
+        <h2 class="hx">Người dùng chốt. <span class="grad-text">Rồi mới xuất.</span></h2>
+      </header>
+      <div class="fin">
+        <div class="bezel anim-item"><div class="core">
+          <span class="step-tag">Bước 5 · Duyệt cuối</span>
+          <img class="shot" src="assets/05-final-gate.webp" alt="Màn hình duyệt cuối trong Web Studio" />
+          <div class="rule warn"><b>!</b><span>Còn thông tin thiếu bằng chứng: <b>yêu cầu sửa</b>, hoặc <b>giữ nội dung kèm lý do</b>.</span></div>
+          <div class="rule"><b>✗</b><span>AI <b>không được</b> tự tạo quyết định thay người dùng.</span></div>
+        </div></div>
+        <div class="anim-item" style="display:flex;flex-direction:column;gap:8px;justify-content:center">
+          <span class="step-tag">Bước 6 · Xuất tài liệu</span>
+          <div class="fan f4">
+            <div class="doc" style="--tx:-225px;--rot:-7deg;--dc:var(--cyan)"><span class="fn">script.md</span><span class="role">Kịch bản</span><span class="ln c" style="width:80%"></span><span class="ln"></span><span class="ln" style="width:70%"></span><span class="ln"></span></div>
+            <div class="doc" style="--tx:-75px;--rot:-2.5deg;--dc:var(--emerald)"><span class="fn">evidence.md</span><span class="role">Bằng chứng +<br/>nguồn đối chiếu</span><span class="ln c" style="width:60%"></span><span class="ln"></span><span class="ln c" style="width:75%"></span><span class="ln"></span></div>
+            <div class="doc" style="--tx:75px;--rot:2.5deg;--dc:var(--amber)"><span class="fn">youtube-<br/>metadata.md</span><span class="role">Tiêu đề và mô tả</span><span class="ln c" style="width:90%"></span><span class="ln"></span><span class="ln" style="width:55%"></span></div>
+            <div class="doc" style="--tx:225px;--rot:7deg;--dc:var(--indigo)"><span class="fn">run-report.json</span><span class="role">Báo cáo phiên chạy</span><span class="ln"></span><span class="ln c" style="width:50%"></span><span class="ln"></span><span class="ln" style="width:65%"></span></div>
+            <div class="seal">Sau duyệt cuối</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 10 MEDIA ==================== -->
+    <section class="slide" data-title="Bước 6: Dựng video" data-sub="Ảnh 9Router + giọng Windows TTS, FFmpeg ghép ra MP4 + SRT + manifest" data-notes="Phần dựng video: luồng media hiện tại lấy ảnh minh họa từ 9Router và giọng đọc từ Windows TTS. FFmpeg ghép ảnh, lời đọc và phụ đề thành video. Đầu ra gồm file MP4, phụ đề SRT và một manifest mô tả các thành phần đã dùng. Nhóm đã bỏ Python Motion khỏi luồng này. Dựng video cũng chỉ được chạy sau khi đã qua duyệt cuối.">
+      <header class="head anim-item">
+        <span class="kicker">09 · Media</span>
+        <h2 class="hx">Ảnh + giọng đọc. <span class="grad-text">FFmpeg ghép thành video.</span></h2>
+      </header>
+      <div class="media">
+        <div class="bezel anim-item"><div class="core">
+          <span class="label-xs">Ảnh minh họa · 9Router</span>
+          <div class="thumbs">
+            <div class="thumb" style="--tc:var(--cyan);--d:0">S01</div>
+            <div class="thumb" style="--tc:var(--indigo);--d:300">S02</div>
+            <div class="thumb" style="--tc:var(--emerald);--d:600">S03</div>
+            <div class="thumb" style="--tc:var(--amber);--d:900">S04</div>
+          </div>
+          <span class="label-xs">Giọng đọc · Windows TTS</span>
+          <div class="lane audio" id="waveLane"></div>
+        </div></div>
+        <div class="arrow-r anim-item"></div>
+        <div class="ffbox anim-item"><span class="ring"></span><span class="ring2"></span><div><b>FFmpeg</b><span>ghép ảnh · lời · phụ đề</span></div></div>
+        <div class="arrow-r anim-item"></div>
+        <div class="outs anim-item">
+          <div class="out" style="--oc:var(--cyan);--d:0"><b>.mp4</b><span>Video hoàn chỉnh</span></div>
+          <div class="out" style="--oc:var(--emerald);--d:200"><b>.srt</b><span>Phụ đề</span></div>
+          <div class="out" style="--oc:var(--amber);--d:400"><b>manifest</b><span>Mô tả thành phần đã dùng</span></div>
+          <span class="chip rose gone" style="width:fit-content">Python Motion · đã bỏ</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 11 CƠ CHẾ KIỂM SOÁT ==================== -->
+    <section class="slide" data-title="8 cơ chế kiểm soát" data-sub="Điểm khác giữa harness và một chatbot thông thường" data-notes="Đây là phần thể hiện giá trị của harness so với một chatbot thông thường, gồm tám cơ chế. Máy trạng thái: chưa duyệt dàn ý thì chưa được viết, kiểm soát thứ tự công việc. Human-in-the-loop: duyệt dàn ý và duyệt cuối, người dùng giữ quyền quyết định. Kiểm chứng nguồn: đối chiếu phát biểu với đoạn nguồn, giúp phát hiện thông tin thiếu bằng chứng. Kiểm tra dữ liệu có cấu trúc: TypeScript và Zod kiểm tra đầu ra, phát hiện dữ liệu sai định dạng. Quản lý phiên bản: sửa bản nháp thì hủy hiệu lực duyệt cũ, tránh xuất nội dung đã đổi sau khi duyệt. Lưu trạng thái: snapshot theo từng phiên, hỗ trợ tiếp tục sau gián đoạn. Giới hạn ngân sách: giới hạn lượt gọi model trong mỗi chu kỳ, kiểm soát chi phí và vòng lặp. Bảo vệ dữ liệu nội bộ: nguồn nội bộ không được đưa vào metadata công khai, hạn chế rò rỉ thông tin.">
+      <header class="head anim-item">
+        <span class="kicker">10 · Kiểm soát</span>
+        <h2 class="hx">Chatbot trả lời. <span class="grad-text">Harness kiểm soát.</span></h2>
+      </header>
+      <div class="mechs">
+        <div class="card mech anim-item" style="--mc:var(--cyan)"><span class="no">01</span><div class="card-title">Máy trạng thái</div><div class="ex">Chưa duyệt dàn ý thì chưa được viết</div><div class="why">Kiểm soát thứ tự công việc</div></div>
+        <div class="card mech anim-item" style="--mc:var(--amber)"><span class="no">02</span><div class="card-title">Human-in-the-loop</div><div class="ex">Duyệt dàn ý và duyệt cuối</div><div class="why">Người dùng giữ quyền quyết định</div></div>
+        <div class="card mech anim-item" style="--mc:var(--emerald)"><span class="no">03</span><div class="card-title">Kiểm chứng nguồn</div><div class="ex">Đối chiếu phát biểu với đoạn nguồn</div><div class="why">Phát hiện thông tin thiếu bằng chứng</div></div>
+        <div class="card mech anim-item" style="--mc:var(--indigo)"><span class="no">04</span><div class="card-title">Dữ liệu có cấu trúc</div><div class="ex">TypeScript và Zod kiểm tra đầu ra</div><div class="why">Phát hiện dữ liệu sai định dạng</div></div>
+        <div class="card mech anim-item" style="--mc:var(--rose)"><span class="no">05</span><div class="card-title">Quản lý phiên bản</div><div class="ex">Sửa bản nháp thì hủy hiệu lực duyệt cũ</div><div class="why">Không xuất nội dung đổi sau khi duyệt</div></div>
+        <div class="card mech anim-item" style="--mc:var(--cyan)"><span class="no">06</span><div class="card-title">Lưu trạng thái</div><div class="ex">Snapshot theo từng phiên</div><div class="why">Tiếp tục sau gián đoạn</div></div>
+        <div class="card mech anim-item" style="--mc:var(--amber)"><span class="no">07</span><div class="card-title">Giới hạn ngân sách</div><div class="ex">Giới hạn lượt gọi model mỗi chu kỳ</div><div class="why">Kiểm soát chi phí và vòng lặp</div></div>
+        <div class="card mech anim-item" style="--mc:var(--emerald)"><span class="no">08</span><div class="card-title">Bảo vệ dữ liệu nội bộ</div><div class="ex">Nguồn nội bộ không vào metadata công khai</div><div class="why">Hạn chế rò rỉ thông tin</div></div>
+      </div>
+    </section>
+
+    <!-- ==================== 12 VÍ DỤ HỦY DUYỆT ==================== -->
+    <section class="slide" data-title="Ví dụ: sửa sau khi đã duyệt" data-sub="Lần duyệt cũ tự mất hiệu lực; bản mới phải kiểm chứng và duyệt lại" data-notes="Một ví dụ cụ thể cho cơ chế quản lý phiên bản. Người dùng đã duyệt bản nháp thứ nhất. Sau đó họ yêu cầu sửa nội dung. Ngay lúc đó, hệ thống tự hủy hiệu lực của lần duyệt trước, mọi người thấy con dấu HỦY HIỆU LỰC. Bản mới phải được kiểm chứng và duyệt lại trước khi xuất. Một lưu ý quan trọng: cơ chế kiểm chứng giúp phát hiện và làm rõ vấn đề. Nhóm không tuyên bố hệ thống bảo đảm mọi thông tin đều chính xác tuyệt đối; quyết định cuối cùng vẫn thuộc về người dùng.">
+      <header class="head anim-item">
+        <span class="kicker">11 · Ví dụ</span>
+        <h2 class="hx">Sửa sau khi duyệt? <span class="c-rose">Duyệt cũ mất hiệu lực.</span></h2>
+      </header>
+      <div class="pipe six">
+        <div class="pipe-step" style="--d:0"><div class="pipe-dot">v1</div><b>Bản nháp 1</b><span>Đã kiểm chứng</span></div>
+        <div class="pipe-step ok voided" style="--d:200"><span class="vstamp">HỦY HIỆU LỰC</span><div class="pipe-dot">✓</div><b>Duyệt bản 1</b><span>Người dùng đồng ý</span></div>
+        <div class="pipe-step edit" style="--d:400"><div class="pipe-dot">!</div><b>Yêu cầu sửa</b><span>Nội dung thay đổi</span></div>
+        <div class="pipe-step" style="--d:600"><div class="pipe-dot">v2</div><b>Bản nháp 2</b><span>Viết lại phần cần sửa</span></div>
+        <div class="pipe-step gate" style="--d:800"><div class="pipe-dot">✓?</div><b>Kiểm chứng + duyệt lại</b><span>Bắt buộc trước khi xuất</span></div>
+        <div class="pipe-step ok" style="--d:1000"><div class="pipe-dot">OUT</div><b>Xuất</b><span>Đúng bản đã duyệt</span></div>
+      </div>
+      <div class="grid-2">
+        <div class="card highlight-emerald anim-item"><div class="card-title">Vì sao quan trọng</div><div class="card-text">Tránh xuất ra nội dung đã bị thay đổi sau khi người dùng duyệt.</div></div>
+        <div class="card highlight-amber anim-item"><div class="card-title">⚠ Giới hạn cần nói rõ</div><div class="card-text">Kiểm chứng giúp <b>phát hiện và làm rõ</b> vấn đề. Hệ thống <b>không bảo đảm</b> mọi thông tin chính xác tuyệt đối.</div></div>
+      </div>
+    </section>
+
+    <!-- ==================== 13 KẾT ==================== -->
+    <section class="slide" data-title="Tổng kết" data-sub="AI suy luận và tạo nội dung; code kiểm soát; người dùng quyết định" data-notes="Tóm lại: dự án của em là YouTube Script Harness, một agent harness chuyên biệt cho quy trình sản xuất kịch bản và video YouTube. Hệ thống tích hợp vào DeepSeek Harness dưới dạng plugin, đồng thời có giao diện web và CLI. DeepSeek Harness cung cấp môi trường chạy agent và gọi công cụ; phần em xây dựng quản lý quy trình nghiệp vụ. Khi nhận yêu cầu, hệ thống thu thập brief, quét nguồn tin, lập dàn ý, viết kịch bản và đối chiếu các phát biểu với bằng chứng. Quy trình được kiểm soát bằng máy trạng thái và có hai cổng phê duyệt bắt buộc của người dùng. Điểm chính là AI đảm nhiệm suy luận và tạo nội dung, còn code kiểm soát điều kiện thực thi, dữ liệu, phiên bản và ngân sách. Sau khi được duyệt cuối, hệ thống xuất tài liệu và có thể dựng video từ ảnh 9Router, giọng đọc Windows TTS và FFmpeg. Em xin cảm ơn thầy cô và các bạn đã lắng nghe.">
+      <div class="end">
+        <span class="kicker anim-item">12 · Tổng kết</span>
+        <h2 class="anim-item">AI tạo nội dung.<br/><span class="grad-text">Code kiểm soát.</span> <span class="c-amber">Người dùng quyết định.</span></h2>
+        <div class="trio">
+          <div class="anim-item" style="--tc:var(--indigo)"><b>AI</b><span>Suy luận, lập dàn ý, viết, trích và đối chiếu phát biểu.</span></div>
+          <div class="anim-item" style="--tc:var(--cyan)"><b>Code</b><span>Điều kiện thực thi, dữ liệu, phiên bản, ngân sách.</span></div>
+          <div class="anim-item" style="--tc:var(--amber)"><b>Người dùng</b><span>Hai cổng duyệt bắt buộc: dàn ý và duyệt cuối.</span></div>
+        </div>
+        <div class="demo-cta anim-item" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap">
+          <div class="big">Cảm ơn <span class="grad-text">đã lắng nghe.</span></div>
+          <span class="live"><i></i>Q&amp;A</span>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+  <!-- Speaker Notes Drawer -->
+  <aside class="notes-drawer" id="notesDrawer">
+    <div class="notes-head">
+      <span>Lời đọc cho slide này<span class="notes-speaker" id="notesSpeaker"></span></span>
+      <button class="tool-btn" id="btnCloseNotes" style="padding:3px 9px;">Đóng</button>
+    </div>
+    <div class="notes-body" id="notesBody"></div>
+  </aside>
+
+  <!-- Slide Overview Modal -->
+  <div class="overview-modal" id="overviewModal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <h3 id="overviewHeading" style="font-size:20px; font-weight:800;"></h3>
+        <p style="font-size:13px; color:var(--text-3);">Bấm chọn bất kỳ slide nào để nhảy tới nhanh khi trả lời phản biện / Q&amp;A</p>
+      </div>
+      <button class="tool-btn" id="btnCloseOverview">Đóng <span class="kbd">Esc</span></button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <footer class="bottombar">
+    <div class="slide-dots" id="slideDots"></div>
+    <div class="nav-controls">
+      <button class="tool-btn" id="btnPrev" title="Slide trước (←)">&larr; Trước</button>
+      <span class="counter" id="slideCounter">01 / 13</span>
+      <button class="tool-btn" id="btnNext" title="Slide tiếp (→)">Tiếp &rarr;</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const total = slides.length;
+      let current = 0;
+
+      const transitions = [
+        { id: "glide3d", label: "Hiệu ứng: 3D Glide" },
+        { id: "zoom", label: "Hiệu ứng: Zoom Depth" },
+        { id: "flip", label: "Hiệu ứng: 3D Flip" },
+        { id: "silk", label: "Hiệu ứng: Silk Morph" }
+      ];
+      let transIdx = 0;
+
+      const progressFill = document.getElementById("progressFill");
+      const slideCounter = document.getElementById("slideCounter");
+      const slideDots = document.getElementById("slideDots");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesBody = document.getElementById("notesBody");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const btnNotes = document.getElementById("btnNotes");
+      const btnOverview = document.getElementById("btnOverview");
+      const btnTheme = document.getElementById("btnTheme");
+      const themeLabel = document.getElementById("themeLabel");
+      const btnFullscreen = document.getElementById("btnFullscreen");
+      const btnTransition = document.getElementById("btnTransition");
+      const transitionLabel = document.getElementById("transitionLabel");
+      const btnLaser = document.getElementById("btnLaser");
+      const laserDot = document.getElementById("laserDot");
+      const notesSpeaker = document.getElementById("notesSpeaker");
+      document.getElementById("overviewHeading").textContent = `Toàn cảnh ${total} slide thuyết trình`;
+
+      // Assign stagger index per slide for cascade entrance animation
+      slides.forEach((slide, idx) => {
+        const animItems = slide.querySelectorAll(".anim-item");
+        animItems.forEach((el, i) => el.style.setProperty("--stagger", String(i)));
+
+        const dot = document.createElement("button");
+        dot.className = "slide-dot" + (idx === 0 ? " active" : "");
+        dot.title = `Slide ${idx + 1}: ${slide.dataset.title || ""}`;
+        dot.addEventListener("click", () => goTo(idx));
+        slideDots.appendChild(dot);
+
+        const card = document.createElement("button");
+        card.className = "overview-item" + (idx === 0 ? " current" : "");
+        card.innerHTML = `
+          <div class="overview-num">SLIDE ${String(idx + 1).padStart(2, "0")}</div>
+          <div class="overview-title">${slide.dataset.title || ""}</div>
+          <div class="overview-sub">${slide.dataset.sub || ""}</div>
+        `;
+        card.addEventListener("click", () => {
+          goTo(idx);
+          toggleOverview(false);
+        });
+        overviewGrid.appendChild(card);
+      });
+
+      function animateCounters(slide) {
+        const nums = slide.querySelectorAll("[data-count]");
+        nums.forEach((el) => {
+          const target = Number(el.dataset.count || 0);
+          const suffix = el.dataset.suffix || "";
+          const start = performance.now();
+          const duration = 750;
+          function tick(now) {
+            const p = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.round(target * eased) + suffix;
+            if (p < 1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        });
+      }
+
+      function updateUI() {
+        slides.forEach((s, i) => {
+          s.classList.toggle("active", i === current);
+          s.classList.toggle("is-before", i < current);
+          s.classList.toggle("is-after", i > current);
+        });
+        Array.from(slideDots.children).forEach((d, i) => d.classList.toggle("active", i === current));
+        Array.from(overviewGrid.children).forEach((c, i) => c.classList.toggle("current", i === current));
+
+        const pct = ((current + 1) / total) * 100;
+        progressFill.style.width = pct.toFixed(2) + "%";
+        slideCounter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+        notesBody.textContent = slides[current].dataset.notes || "";
+        notesSpeaker.textContent = slides[current].dataset.speaker ? "· Gợi ý người nói: " + slides[current].dataset.speaker : "";
+        animateCounters(slides[current]);
+      }
+
+      function goTo(index) {
+        const next = Math.max(0, Math.min(total - 1, index));
+        if (next === current) return;
+        current = next;
+        updateUI();
+      }
+
+      function cycleTransition() {
+        transIdx = (transIdx + 1) % transitions.length;
+        const mode = transitions[transIdx];
+        document.documentElement.setAttribute("data-transition", mode.id);
+        transitionLabel.textContent = mode.label;
+      }
+
+      function toggleLaser(force) {
+        const next = typeof force === "boolean" ? force : !document.body.classList.contains("laser-active");
+        document.body.classList.toggle("laser-active", next);
+        btnLaser.classList.toggle("active", next);
+      }
+
+      function toggleNotes(force) {
+        const next = typeof force === "boolean" ? force : !notesDrawer.classList.contains("open");
+        notesDrawer.classList.toggle("open", next);
+        btnNotes.classList.toggle("active", next);
+      }
+
+      function toggleOverview(force) {
+        const next = typeof force === "boolean" ? force : !overviewModal.classList.contains("open");
+        overviewModal.classList.toggle("open", next);
+        btnOverview.classList.toggle("active", next);
+      }
+
+      function toggleTheme() {
+        const html = document.documentElement;
+        const isDark = html.getAttribute("data-theme") === "dark";
+        html.setAttribute("data-theme", isDark ? "light" : "dark");
+        themeLabel.textContent = isDark ? "Tối" : "Sáng";
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      }
+
+      document.getElementById("btnPrev").addEventListener("click", () => goTo(current - 1));
+      document.getElementById("btnNext").addEventListener("click", () => goTo(current + 1));
+      btnTransition.addEventListener("click", cycleTransition);
+      btnLaser.addEventListener("click", () => toggleLaser());
+      btnNotes.addEventListener("click", () => toggleNotes());
+      document.getElementById("btnCloseNotes").addEventListener("click", () => toggleNotes(false));
+      btnOverview.addEventListener("click", () => toggleOverview());
+      document.getElementById("btnCloseOverview").addEventListener("click", () => toggleOverview(false));
+      btnTheme.addEventListener("click", toggleTheme);
+      btnFullscreen.addEventListener("click", toggleFullscreen);
+
+      // Cursor spotlight glow on cards & laser pointer tracking
+      window.addEventListener("mousemove", (e) => {
+        if (document.body.classList.contains("laser-active")) {
+          laserDot.style.left = e.clientX + "px";
+          laserDot.style.top = e.clientY + "px";
+        }
+        const targetCard = e.target.closest?.(".card, .member-card");
+        if (targetCard) {
+          const rect = targetCard.getBoundingClientRect();
+          targetCard.style.setProperty("--mx", (e.clientX - rect.left) + "px");
+          targetCard.style.setProperty("--my", (e.clientY - rect.top) + "px");
+        }
+      }, { passive: true });
+
+      // Keyboard navigation
+      window.addEventListener("keydown", (e) => {
+        if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+        if (e.key === "Escape") {
+          toggleOverview(false);
+          toggleNotes(false);
+          toggleLaser(false);
+          return;
+        }
+        if (overviewModal.classList.contains("open")) return;
+
+        if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          goTo(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          goTo(total - 1);
+        } else if (e.key === "n" || e.key === "N") {
+          toggleNotes();
+        } else if (e.key === "g" || e.key === "G") {
+          toggleOverview();
+        } else if (e.key === "t" || e.key === "T") {
+          toggleTheme();
+        } else if (e.key === "f" || e.key === "F") {
+          toggleFullscreen();
+        } else if (e.key === "x" || e.key === "X") {
+          cycleTransition();
+        } else if (e.key === "l" || e.key === "L") {
+          toggleLaser();
+        }
+      });
+
+      // Touch swipe navigation
+      let touchStartX = 0;
+      window.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      window.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(dx) > 55) {
+          if (dx < 0) goTo(current + 1);
+          else goTo(current - 1);
+        }
+      }, { passive: true });
+
+      // ---------- State machine graph (data mirrors src/contracts/common.ts ALLOWED_TRANSITIONS) ----------
+      const SM = {
+        INITIALIZED: { x: 10, y: 30, vn: "Khởi tạo", d: "Kiểm brief bằng Zod. Thiếu góc nhìn creator thì dừng chờ bổ sung." },
+        AWAITING_BRIEF_ANGLE: { x: 200, y: 30, vn: "Chờ góc nhìn", kind: "gate", d: "creatorAngle thiếu hoặc dưới 5 ký tự: dừng, chưa gọi Writer. Creator trả lời bằng lệnh answer." },
+        COLLECTING_SOURCES: { x: 390, y: 30, vn: "Tìm nguồn", d: "Tối đa 3 truy vấn Tavily, 8 nguồn công khai, thử lại 1 lần. Tài liệu nội bộ không bao giờ vào query." },
+        GENERATING_OUTLINE: { x: 580, y: 30, vn: "Lập dàn ý", d: "Vai outline (temperature 0.3) lập dàn ý chia cảnh S01…S0n." },
+        AWAITING_OUTLINE_APPROVAL: { x: 770, y: 30, vn: "Cổng 1 · duyệt dàn ý", kind: "gate", d: "Writer chỉ chạy khi creator duyệt đúng outline.version hiện tại. Có thể yêu cầu lập lại dàn ý." },
+        WRITING_DRAFT: { x: 960, y: 30, vn: "Viết nháp", d: "Writer viết từng cảnh như một task riêng có checkpoint. Lượt gọi được ghi sổ trước khi gửi." },
+        DRAFT_READY_FOR_VERIFICATION: { x: 960, y: 190, vn: "Checkpoint nháp", kind: "ckpt", d: "Bản nháp hợp lệ được lưu ngay. App sập thì resume chạy thẳng Verifier, không gọi lại Writer." },
+        VERIFYING: { x: 770, y: 190, vn: "Kiểm chứng", d: "Verifier (temperature 0.0) trích phát biểu và đối chiếu. Lỗi kỹ thuật được sửa tối đa 2 vòng." },
+        AWAITING_FINAL_APPROVAL: { x: 580, y: 190, vn: "Cổng 2 · duyệt cuối", kind: "gate", d: "Mọi cảnh báo phải có quyết định keep hoặc acknowledge kèm lý do, đúng cặp draftVersion và reportVersion." },
+        FINAL_APPROVED: { x: 390, y: 190, vn: "Đã duyệt", d: "Được phép export. revise hoặc recheck sẽ hủy lần duyệt này ngay." },
+        EXPORTED: { x: 200, y: 190, vn: "Đã xuất", kind: "done", d: "4 file cùng một cặp phiên bản, ghi nguyên tử. Sau đó có thể render-video ra MP4." },
+        NEEDS_REPAIR: { x: 580, y: 340, vn: "Dừng an toàn", kind: "repair", d: "Hết 12 lượt hoặc quá 2 vòng sửa. Không bao giờ tự gọi model, creator phải revise hoặc recheck." }
+      };
+      const EDGES = {
+        INITIALIZED: ["AWAITING_BRIEF_ANGLE", "COLLECTING_SOURCES", "NEEDS_REPAIR"],
+        AWAITING_BRIEF_ANGLE: ["COLLECTING_SOURCES", "AWAITING_BRIEF_ANGLE", "NEEDS_REPAIR"],
+        COLLECTING_SOURCES: ["GENERATING_OUTLINE", "NEEDS_REPAIR"],
+        GENERATING_OUTLINE: ["AWAITING_OUTLINE_APPROVAL", "NEEDS_REPAIR"],
+        AWAITING_OUTLINE_APPROVAL: ["GENERATING_OUTLINE", "WRITING_DRAFT", "NEEDS_REPAIR"],
+        WRITING_DRAFT: ["DRAFT_READY_FOR_VERIFICATION", "NEEDS_REPAIR"],
+        DRAFT_READY_FOR_VERIFICATION: ["VERIFYING", "NEEDS_REPAIR"],
+        VERIFYING: ["WRITING_DRAFT", "DRAFT_READY_FOR_VERIFICATION", "NEEDS_REPAIR", "AWAITING_FINAL_APPROVAL"],
+        NEEDS_REPAIR: ["COLLECTING_SOURCES", "GENERATING_OUTLINE", "WRITING_DRAFT", "VERIFYING"],
+        AWAITING_FINAL_APPROVAL: ["GENERATING_OUTLINE", "WRITING_DRAFT", "VERIFYING", "FINAL_APPROVED", "NEEDS_REPAIR"],
+        FINAL_APPROVED: ["EXPORTED", "GENERATING_OUTLINE", "WRITING_DRAFT", "VERIFYING", "AWAITING_FINAL_APPROVAL"],
+        EXPORTED: ["EXPORTED", "GENERATING_OUTLINE", "WRITING_DRAFT", "VERIFYING", "AWAITING_FINAL_APPROVAL"]
+      };
+      const HAPPY = ["INITIALIZED", "AWAITING_BRIEF_ANGLE", "COLLECTING_SOURCES", "GENERATING_OUTLINE", "AWAITING_OUTLINE_APPROVAL", "WRITING_DRAFT", "DRAFT_READY_FOR_VERIFICATION", "VERIFYING", "AWAITING_FINAL_APPROVAL", "FINAL_APPROVED", "EXPORTED"];
+      const NW = 180, NH = 56, NS = "http://www.w3.org/2000/svg";
+      const smSvg = document.getElementById("smSvg");
+      const svgEl = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; };
+      smSvg.appendChild(svgEl("defs", {})).innerHTML =
+        '<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker>';
+      const edgeLayer = smSvg.appendChild(svgEl("g", {}));
+      const nodeLayer = smSvg.appendChild(svgEl("g", {}));
+
+      function edgePath(a, b) {
+        const A = SM[a], B = SM[b];
+        const ac = { x: A.x + NW / 2, y: A.y + NH / 2 }, bc = { x: B.x + NW / 2, y: B.y + NH / 2 };
+        if (a === b) return `M${A.x + NW - 30} ${A.y} c 10 -28 50 -28 30 8`;
+        const sameRow = A.y === B.y;
+        if (sameRow) {
+          const dir = Math.sign(bc.x - ac.x);
+          const adjacent = Math.abs(bc.x - ac.x) <= 190;
+          const sx = dir > 0 ? A.x + NW : A.x, ex = dir > 0 ? B.x : B.x + NW;
+          if (adjacent && HAPPY.indexOf(b) === HAPPY.indexOf(a) + 1) return `M${sx} ${ac.y} L${ex} ${bc.y}`;
+          // arcs: forward on top row bow up, backward bow down; on bottom row inverse
+          const up = (A.y < 100) ? dir < 0 : dir > 0;
+          const sy = up ? A.y : A.y + NH, ey = up ? B.y : B.y + NH;
+          const lift = Math.min(70, 26 + Math.abs(bc.x - ac.x) / 12);
+          return `M${ac.x} ${sy} C ${ac.x} ${up ? sy - lift : sy + lift}, ${bc.x} ${up ? ey - lift : ey + lift}, ${bc.x} ${ey}`;
+        }
+        // vertical / diagonal
+        const down = bc.y > ac.y;
+        const sy = down ? A.y + NH : A.y, ey = down ? B.y : B.y + NH;
+        const my = (sy + ey) / 2;
+        return `M${ac.x} ${sy} C ${ac.x} ${my}, ${bc.x} ${my}, ${bc.x} ${ey}`;
+      }
+
+      const edgeEls = [];
+      Object.entries(EDGES).forEach(([from, tos]) => {
+        tos.forEach((to) => {
+          const happy = HAPPY.indexOf(to) === HAPPY.indexOf(from) + 1 && HAPPY.includes(from) && HAPPY.includes(to);
+          const p = svgEl("path", { d: edgePath(from, to), class: "e " + (happy ? "happy flow-line" : "alt"), "marker-end": "url(#ah)" });
+          p.dataset.from = from; p.dataset.to = to;
+          edgeLayer.appendChild(p);
+          edgeEls.push(p);
+        });
+      });
+
+      const nodeEls = {};
+      Object.entries(SM).forEach(([code, n]) => {
+        const g = svgEl("g", { class: "n " + (n.kind || ""), transform: `translate(${n.x} ${n.y})`, tabindex: "0", role: "button", "aria-label": code });
+        g.appendChild(svgEl("rect", { width: NW, height: NH, rx: 13 }));
+        const t1 = svgEl("text", { x: NW / 2, y: 23, "text-anchor": "middle", class: "code" });
+        t1.textContent = (n.kind === "gate" ? "🔒 " : "") + code;
+        if (code.length > 24) t1.setAttribute("textLength", String(NW - 14));
+        if (code.length > 24) t1.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        const t2 = svgEl("text", { x: NW / 2, y: 42, "text-anchor": "middle", class: "vn" });
+        t2.textContent = n.vn;
+        g.append(t1, t2);
+        g.addEventListener("click", () => selectState(code));
+        g.addEventListener("keydown", (e) => { if (e.key === "Enter") selectState(code); });
+        nodeLayer.appendChild(g);
+        nodeEls[code] = g;
+      });
+
+      function selectState(code) {
+        const outs = new Set(EDGES[code]);
+        Object.entries(nodeEls).forEach(([c, g]) => {
+          g.classList.toggle("sel", c === code);
+          g.classList.toggle("dim", c !== code && !outs.has(c));
+        });
+        edgeEls.forEach((p) => {
+          const on = p.dataset.from === code;
+          p.classList.toggle("hl", on);
+          p.classList.toggle("to-repair", on && p.dataset.to === "NEEDS_REPAIR");
+          p.style.opacity = on ? "" : (p.classList.contains("happy") ? "0.15" : "0");
+        });
+        document.getElementById("smDetailTitle").textContent = code;
+        document.getElementById("smDetailDesc").textContent = SM[code].d;
+        document.getElementById("smDetailNext").innerHTML = EDGES[code]
+          .map((t) => `<span class="chip ${t === "NEEDS_REPAIR" ? "rose" : t === code ? "" : "amber"}">→ ${t}</span>`).join("");
+      }
+
+      // ---------- Voice waveform bars (deterministic) ----------
+      const wave = document.getElementById("waveLane");
+      for (let i = 0; i < 120; i++) {
+        const h = 18 + Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.17)) * 70 + (i % 7) * 1.5;
+        const bar = document.createElement("i");
+        bar.style.height = Math.min(92, h) + "%";
+        wave.appendChild(bar);
+      }
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
