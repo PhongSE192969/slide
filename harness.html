@@ -1268,7 +1268,7 @@
   <main class="stage" id="stage">
 
     <!-- ==================== 01 COVER ==================== -->
-    <section class="slide s1 active" data-title="YouTube Script Harness" data-sub="Hệ thống AI hỗ trợ sản xuất video có kiểm chứng và phê duyệt của con người" data-notes="Dự án của em là YouTube Script Harness, một agent harness chuyên biệt cho quy trình sản xuất kịch bản và video YouTube. Nói gọn: đây là hệ thống AI hỗ trợ sản xuất video có kiểm chứng và có phê duyệt của con người. Hình bên phải tóm tắt ý tưởng: ở giữa là model AI, phần suy luận và tạo nội dung. Bao quanh nó là harness, lớp phần mềm cung cấp công cụ, giữ trạng thái, kiểm chứng và buộc dừng chờ người duyệt. Bài trình bày đi theo thứ tự: harness là gì, kiến trúc hệ thống, rồi cách nó kiểm soát AI.">
+    <section class="slide s1 active" data-title="YouTube Script Harness" data-sub="Hệ thống AI hỗ trợ sản xuất video có kiểm chứng và phê duyệt của con người" data-notes="Em chào thầy cô và các bạn. Nhóm em làm YouTube Script Harness: AI làm video có kiểm chứng, người dùng là người chốt.">
       <div class="s1h">
         <div class="s1copy">
           <div class="slate anim-item">
@@ -1302,7 +1302,7 @@
     </section>
 
     <!-- ==================== 02 HARNESS LÀ GÌ ==================== -->
-    <section class="slide" data-title="Harness là gì?" data-sub="Model sinh câu trả lời; harness tổ chức và kiểm soát cách model làm việc" data-notes="Nói đơn giản trước: AI giống một nhân viên mới viết rất nhanh nhưng hay làm ẩu. Harness là quy trình của công ty: bắt nhân viên đó đọc tài liệu trước, ghi nguồn cho từng câu, và chờ sếp ký rồi mới được gửi bài. Nhân viên vẫn là người viết, nhưng quy trình quyết định khi nào được viết và khi nào được gửi. Bây giờ đến ví dụ cụ thể. Model AI nhận đầu vào và sinh câu trả lời, nhưng bản thân model không bảo đảm nó luôn làm đúng quy trình. Ví dụ bên trái: nếu chỉ nhắn “Tìm tin công nghệ tuần này rồi làm video”, AI có thể viết ngay kịch bản khi chưa đọc đủ nguồn, đưa ra thông tin thiếu bằng chứng, hoặc tự bỏ qua bước duyệt. Harness là lớp phần mềm bao quanh model, cung cấp công cụ và kiểm soát cách model thực hiện công việc. Trong dự án của em, harness quyết định sáu việc ở cột phải: AI được gọi công cụ nào, khi nào được viết kịch bản, thông tin nào phải kiểm chứng, khi nào phải dừng chờ người duyệt, đã được xuất tài liệu hay dựng video chưa, và khi gặp lỗi thì lưu trạng thái và tiếp tục ra sao. Tóm lại: model là thành phần suy luận và tạo nội dung; harness là thành phần tổ chức công việc, quản lý trạng thái và kiểm soát điều kiện thực thi.">
+    <section class="slide" data-title="Harness là gì?" data-sub="Model sinh câu trả lời; harness tổ chức và kiểm soát cách model làm việc" data-notes="Harness là gì? Thầy cô cứ hình dung AI như nhân viên mới: viết rất nhanh nhưng hay ẩu. Bảo làm video, nó viết luôn, số liệu không nguồn, rồi tự báo xong. Harness là quy trình bắt nó làm cho đúng.">
       <header class="head anim-item">
         <span class="kicker">01 · Khái niệm</span>
         <h2 class="hx">Model biết viết. <span class="grad-text">Harness bắt nó làm đúng quy trình.</span></h2>
@@ -1337,7 +1337,7 @@
     </section>
 
     <!-- ==================== 03 HAI LỚP HARNESS ==================== -->
-    <section class="slide" data-title="Hai lớp harness" data-sub="DeepSeek Harness là nền tảng chạy agent; YouTube Script Harness là harness nghiệp vụ dạng plugin" data-notes="Hệ thống có hai lớp harness. Lớp ngoài là DeepSeek Harness: nền tảng chạy agent, cung cấp giao diện chat, kết nối model và cơ chế gọi tool. Lớp trong là YouTube Script Harness, harness nghiệp vụ do nhóm em xây dựng, chuyên điều phối quy trình sản xuất kịch bản và video. Nó được tích hợp vào DeepSeek Harness dưới dạng plugin, cung cấp các tool như ysh_scan_news, ysh_start, ysh_approve_outline và ysh_render_video. Ngoài plugin, dự án còn có Web Studio và CLI; cả ba giao diện dùng chung một phần xử lý nghiệp vụ, nên luật kiểm soát giống nhau dù chạy từ đâu. Lưu ý: tên DeepSeek Harness không có nghĩa hệ thống chỉ dùng model DeepSeek. Khi chạy qua plugin, phần tạo nội dung có thể dùng model đang được cấu hình trong phiên DeepSeek Harness.">
+    <section class="slide" data-title="Hai lớp harness" data-sub="DeepSeek Harness là nền tảng chạy agent; YouTube Script Harness là harness nghiệp vụ dạng plugin" data-notes="Hệ thống có hai lớp: DeepSeek Harness lo chat và gọi công cụ, phần nhóm em gắn vào như một plugin.">
       <header class="head anim-item">
         <span class="kicker">02 · Hai lớp</span>
         <h2 class="hx">Nền tảng chạy agent. <span class="grad-text">Bên trong là harness nghiệp vụ.</span></h2>
@@ -1374,7 +1374,7 @@
     </section>
 
     <!-- ==================== 04 KIẾN TRÚC 4 LỚP ==================== -->
-    <section class="slide" data-title="Kiến trúc 4 lớp" data-sub="Logic nghiệp vụ nằm ở lớp điều phối, không nằm trong system prompt" data-notes="Kiến trúc chia thành bốn lớp. Lớp giao diện gồm chat của DeepSeek Harness, Web Studio và CLI: nhận yêu cầu, hiển thị kết quả và nhận quyết định duyệt. Lớp điều phối gồm workflow TypeScript, trạng thái phiên và quy tắc kiểm tra: quyết định bước nào được thực hiện. Lớp AI và nguồn dữ liệu gồm model ngôn ngữ, Tavily, GitHub Releases, GitHub Trending: tìm nguồn, lập dàn ý, viết và kiểm chứng. Lớp media gồm 9Router, Windows TTS và FFmpeg: tạo ảnh, giọng đọc và ghép video. Điểm đáng chú ý là logic nghiệp vụ nằm trong lớp điều phối, thay vì viết toàn bộ quy trình trong một system prompt. Prompt hướng dẫn AI cách làm việc. Code kiểm tra AI có đáp ứng điều kiện để đi tiếp hay không.">
+    <section class="slide" data-title="Kiến trúc 4 lớp" data-sub="Logic nghiệp vụ nằm ở lớp điều phối, không nằm trong system prompt" data-notes="Mấu chốt là: prompt chỉ dặn AI làm gì, còn được đi tiếp hay không là do code quyết định.">
       <header class="head anim-item">
         <span class="kicker">03 · Kiến trúc</span>
         <h2 class="hx">4 lớp. <span class="grad-text">Luật nằm ở lớp điều phối.</span></h2>
@@ -1393,7 +1393,7 @@
     </section>
 
     <!-- ==================== 05 LUỒNG 6 BƯỚC ==================== -->
-    <section class="slide" data-title="Luồng xử lý 6 bước" data-sub="Ba điểm dừng: thiếu góc nhìn, duyệt dàn ý, duyệt cuối" data-notes="Đây là toàn bộ luồng xử lý, gồm sáu bước. Một: nhận yêu cầu và thu thập brief. Hai: thu thập nguồn. Ba: lập dàn ý và chờ duyệt. Bốn: viết và kiểm chứng. Năm: duyệt cuối. Sáu: xuất tài liệu và dựng video. Chấm sáng chạy trên dải là phiên làm việc đi qua từng bước. Các ô màu vàng là nơi phiên bắt buộc dừng chờ người dùng. Hàng dưới là ba điểm dừng đó: thiếu góc nhìn của người sáng tạo thì dừng hỏi; có dàn ý thì dừng ở AWAITING_OUTLINE_APPROVAL; có bản nháp đã kiểm chứng thì dừng chờ duyệt cuối. Các slide sau đi vào từng bước.">
+    <section class="slide" data-title="Luồng xử lý 6 bước" data-sub="Ba điểm dừng: thiếu góc nhìn, duyệt dàn ý, duyệt cuối" data-notes="Quy trình có sáu bước. Hai ô màu vàng là hai chỗ AI bắt buộc dừng chờ người dùng duyệt.">
       <header class="head anim-item">
         <span class="kicker">04 · Luồng xử lý</span>
         <h2 class="hx">6 bước. <span class="c-amber">AI không tự đi qua cổng.</span></h2>
@@ -1414,7 +1414,7 @@
     </section>
 
     <!-- ==================== 06 BƯỚC 1–2 ==================== -->
-    <section class="slide" data-title="Bước 1–2: Brief và nguồn" data-sub="Thiếu creatorAngle thì dừng; mục chỉ có đoạn giới thiệu ngắn bị loại" data-notes="Bước một: người dùng cung cấp chủ đề, đối tượng người xem, thời lượng và góc nhìn riêng của người sáng tạo. Ví dụ: làm video về các công cụ AI dành cho lập trình viên, cho sinh viên công nghệ thông tin, theo góc nhìn dễ áp dụng vào đồ án. Nếu thiếu thông tin cần thiết, hệ thống hỏi bổ sung. Đặc biệt, thiếu creatorAngle thì phiên phải dừng để thu thập góc nhìn, chưa được viết kịch bản. Bước hai: với luồng bản tin công nghệ, agent gọi các tool quản lý và quét nguồn: ysh_news_sources để xem hoặc quản lý nguồn, ysh_scan_news để quét theo tuần hoặc khoảng ngày, ysh_news để đọc các mục đã thu thập. Nguồn hỗ trợ gồm GitHub Releases, GitHub Trending và website qua Tavily Search cộng Extract. Hệ thống lưu nội dung và đường dẫn nguồn để dùng về sau. Mục nào chỉ có đoạn giới thiệu ngắn, chưa đọc được nội dung đầy đủ, thì không đủ điều kiện đưa vào bản tin.">
+    <section class="slide" data-title="Bước 1–2: Brief và nguồn" data-sub="Thiếu creatorAngle thì dừng; mục chỉ có đoạn giới thiệu ngắn bị loại" data-notes="Chưa rõ góc nhìn của người làm video thì hệ thống hỏi lại, chưa cho viết. Nguồn sơ sài thì bị loại.">
       <header class="head anim-item">
         <span class="kicker">05 · Bước 1–2</span>
         <h2 class="hx">Chưa đủ thông tin thì <span class="c-amber">chưa được viết.</span></h2>
@@ -1446,7 +1446,7 @@
     </section>
 
     <!-- ==================== 07 BƯỚC 3–4 ==================== -->
-    <section class="slide" data-title="Bước 3–4: Dàn ý, viết, kiểm chứng" data-sub="Duyệt dàn ý rồi mới viết; code đối chiếu lại kết quả của Verifier" data-notes="Bước ba: harness tổ chức nội dung thành các cảnh, mỗi cảnh có mục đích và thời lượng dự kiến. Danh sách cảnh bên trái chỉ là ví dụ minh họa. Sau đó phiên dừng tại AWAITING_OUTLINE_APPROVAL. Người dùng có thể đồng ý hoặc yêu cầu sửa. Chỉ sau khi người dùng duyệt, hệ thống mới chuyển sang viết bản nháp. Bước bốn: model thực hiện ba vai trò. Outline lập dàn ý. Writer viết lời dẫn và gợi ý hình ảnh cho từng cảnh. Verifier trích xuất phát biểu và đối chiếu với nguồn. Đây là các vai trò logic trong workflow, không nhất thiết là ba model hay ba agent chạy độc lập. Sau đó harness còn kiểm tra kết quả bằng code: ID nguồn có tồn tại không, đoạn trích có khớp nội dung nguồn không, và các nguồn có thực sự độc lập không.">
+    <section class="slide" data-title="Bước 3–4: Dàn ý, viết, kiểm chứng" data-sub="Duyệt dàn ý rồi mới viết; code đối chiếu lại kết quả của Verifier" data-notes="Dàn ý được duyệt rồi AI mới viết. Viết xong nó tự đối chiếu nguồn, code kiểm lại lần nữa.">
       <header class="head anim-item">
         <span class="kicker">06 · Bước 3–4</span>
         <h2 class="hx">AI viết và tự kiểm. <span class="grad-text">Code kiểm lại lần nữa.</span></h2>
@@ -1483,7 +1483,7 @@
     </section>
 
     <!-- ==================== 08 STATE MACHINE (reuse) ==================== -->
-    <section class="slide" data-title="Máy trạng thái" data-sub="Bấm vào từng trạng thái để xem nó được phép đi tới đâu" data-notes="Thứ tự sáu bước vừa rồi không nằm trong prompt mà nằm trong máy trạng thái bằng code. Mỗi trạng thái chỉ được chuyển sang các trạng thái được cho phép. Đường xanh là luồng bình thường. Các ô viền vàng có ổ khóa là nơi phiên dừng chờ người dùng: chờ góc nhìn, duyệt dàn ý và duyệt cuối. Ví dụ em bấm vào AWAITING_OUTLINE_APPROVAL: từ đây chỉ có thể lập lại dàn ý, sang viết nháp, hoặc dừng an toàn. Không có đường nào nhảy thẳng tới xuất file. Trạng thái được lưu theo từng phiên, nên khi gián đoạn có thể tiếp tục từ chỗ đã dừng.">
+    <section class="slide" data-title="Máy trạng thái" data-sub="Bấm vào từng trạng thái để xem nó được phép đi tới đâu" data-notes="Thứ tự này khóa bằng máy trạng thái, không có đường tắt tới bước xuất file.">
       <header class="head anim-item">
         <span class="kicker">07 · Điều phối bằng code</span>
         <h2 class="hx">Máy trạng thái: <span class="c-amber">không có đường tắt.</span></h2>
@@ -1499,7 +1499,7 @@
     </section>
 
     <!-- ==================== 09 BƯỚC 5 DUYỆT CUỐI + XUẤT ==================== -->
-    <section class="slide" data-title="Bước 5–6: Duyệt cuối và xuất tài liệu" data-sub="AI không được tự tạo quyết định thay người dùng" data-notes="Bước năm: hệ thống trình bày kịch bản, bằng chứng và các cảnh báo để người dùng quyết định. Nếu vẫn còn thông tin chưa đủ bằng chứng, người dùng cần yêu cầu sửa, hoặc đưa ra quyết định giữ nội dung kèm lý do. AI không được tự tạo quyết định thay người dùng. Bước sáu: sau khi được duyệt cuối, hệ thống có thể xuất bốn file. script.md là kịch bản. evidence.md là bằng chứng và nguồn đối chiếu. youtube-metadata.md là tiêu đề và mô tả. run-report.json là báo cáo phiên chạy.">
+    <section class="slide" data-title="Bước 5–6: Duyệt cuối và xuất tài liệu" data-sub="AI không được tự tạo quyết định thay người dùng" data-notes="Câu nào thiếu bằng chứng thì người dùng chọn sửa hoặc giữ kèm lý do. AI không được quyết thay.">
       <header class="head anim-item">
         <span class="kicker">08 · Bước 5–6</span>
         <h2 class="hx">Người dùng chốt. <span class="grad-text">Rồi mới xuất.</span></h2>
@@ -1525,7 +1525,7 @@
     </section>
 
     <!-- ==================== 10 MEDIA ==================== -->
-    <section class="slide" data-title="Bước 6: Dựng video" data-sub="Ảnh 9Router + giọng Windows TTS, FFmpeg ghép ra MP4 + SRT + manifest" data-notes="Phần dựng video: luồng media hiện tại lấy ảnh minh họa từ 9Router và giọng đọc từ Windows TTS. FFmpeg ghép ảnh, lời đọc và phụ đề thành video. Đầu ra gồm file MP4, phụ đề SRT và một manifest mô tả các thành phần đã dùng. Nhóm đã bỏ Python Motion khỏi luồng này. Dựng video cũng chỉ được chạy sau khi đã qua duyệt cuối.">
+    <section class="slide" data-title="Bước 6: Dựng video" data-sub="Ảnh 9Router + giọng Windows TTS, FFmpeg ghép ra MP4 + SRT + manifest" data-notes="Duyệt xong mới xuất file và ghép thành video có phụ đề.">
       <header class="head anim-item">
         <span class="kicker">09 · Media</span>
         <h2 class="hx">Ảnh + giọng đọc. <span class="grad-text">FFmpeg ghép thành video.</span></h2>
@@ -1555,7 +1555,7 @@
     </section>
 
     <!-- ==================== 11 CƠ CHẾ KIỂM SOÁT ==================== -->
-    <section class="slide" data-title="8 cơ chế kiểm soát" data-sub="Điểm khác giữa harness và một chatbot thông thường" data-notes="Đây là phần thể hiện giá trị của harness so với một chatbot thông thường, gồm tám cơ chế. Máy trạng thái: chưa duyệt dàn ý thì chưa được viết, kiểm soát thứ tự công việc. Human-in-the-loop: duyệt dàn ý và duyệt cuối, người dùng giữ quyền quyết định. Kiểm chứng nguồn: đối chiếu phát biểu với đoạn nguồn, giúp phát hiện thông tin thiếu bằng chứng. Kiểm tra dữ liệu có cấu trúc: TypeScript và Zod kiểm tra đầu ra, phát hiện dữ liệu sai định dạng. Quản lý phiên bản: sửa bản nháp thì hủy hiệu lực duyệt cũ, tránh xuất nội dung đã đổi sau khi duyệt. Lưu trạng thái: snapshot theo từng phiên, hỗ trợ tiếp tục sau gián đoạn. Giới hạn ngân sách: giới hạn lượt gọi model trong mỗi chu kỳ, kiểm soát chi phí và vòng lặp. Bảo vệ dữ liệu nội bộ: nguồn nội bộ không được đưa vào metadata công khai, hạn chế rò rỉ thông tin.">
+    <section class="slide" data-title="8 cơ chế kiểm soát" data-sub="Điểm khác giữa harness và một chatbot thông thường" data-notes="Đây là tám cơ chế kiểm soát, chỗ khác giữa harness và chatbot thường.">
       <header class="head anim-item">
         <span class="kicker">10 · Kiểm soát</span>
         <h2 class="hx">Chatbot trả lời. <span class="grad-text">Harness kiểm soát.</span></h2>
@@ -1573,7 +1573,7 @@
     </section>
 
     <!-- ==================== 12 VÍ DỤ HỦY DUYỆT ==================== -->
-    <section class="slide" data-title="Ví dụ: sửa sau khi đã duyệt" data-sub="Lần duyệt cũ tự mất hiệu lực; bản mới phải kiểm chứng và duyệt lại" data-notes="Một ví dụ cụ thể cho cơ chế quản lý phiên bản. Người dùng đã duyệt bản nháp thứ nhất. Sau đó họ yêu cầu sửa nội dung. Ngay lúc đó, hệ thống tự hủy hiệu lực của lần duyệt trước, mọi người thấy con dấu HỦY HIỆU LỰC. Bản mới phải được kiểm chứng và duyệt lại trước khi xuất. Một lưu ý quan trọng: cơ chế kiểm chứng giúp phát hiện và làm rõ vấn đề. Nhóm không tuyên bố hệ thống bảo đảm mọi thông tin đều chính xác tuyệt đối; quyết định cuối cùng vẫn thuộc về người dùng.">
+    <section class="slide" data-title="Ví dụ: sửa sau khi đã duyệt" data-sub="Lần duyệt cũ tự mất hiệu lực; bản mới phải kiểm chứng và duyệt lại" data-notes="Ví dụ: đã duyệt mà sửa lại thì lần duyệt cũ mất hiệu lực, phải duyệt lại. Hệ thống không hứa đúng tuyệt đối, nó giúp phát hiện lỗi sớm.">
       <header class="head anim-item">
         <span class="kicker">11 · Ví dụ</span>
         <h2 class="hx">Sửa sau khi duyệt? <span class="c-rose">Duyệt cũ mất hiệu lực.</span></h2>
@@ -1593,7 +1593,7 @@
     </section>
 
     <!-- ==================== 13 KẾT ==================== -->
-    <section class="slide" data-title="Tổng kết" data-sub="AI suy luận và tạo nội dung; code kiểm soát; người dùng quyết định" data-notes="Tóm lại: dự án của em là YouTube Script Harness, một agent harness chuyên biệt cho quy trình sản xuất kịch bản và video YouTube. Hệ thống tích hợp vào DeepSeek Harness dưới dạng plugin, đồng thời có giao diện web và CLI. DeepSeek Harness cung cấp môi trường chạy agent và gọi công cụ; phần em xây dựng quản lý quy trình nghiệp vụ. Khi nhận yêu cầu, hệ thống thu thập brief, quét nguồn tin, lập dàn ý, viết kịch bản và đối chiếu các phát biểu với bằng chứng. Quy trình được kiểm soát bằng máy trạng thái và có hai cổng phê duyệt bắt buộc của người dùng. Điểm chính là AI đảm nhiệm suy luận và tạo nội dung, còn code kiểm soát điều kiện thực thi, dữ liệu, phiên bản và ngân sách. Sau khi được duyệt cuối, hệ thống xuất tài liệu và có thể dựng video từ ảnh 9Router, giọng đọc Windows TTS và FFmpeg. Em xin cảm ơn thầy cô và các bạn đã lắng nghe.">
+    <section class="slide" data-title="Tổng kết" data-sub="AI suy luận và tạo nội dung; code kiểm soát; người dùng quyết định" data-notes="Tóm lại: AI viết, code kiểm soát, người dùng quyết định. Em cảm ơn thầy cô và các bạn.">
       <div class="end">
         <span class="kicker anim-item">12 · Tổng kết</span>
         <h2 class="anim-item">AI tạo nội dung.<br/><span class="grad-text">Code kiểm soát.</span> <span class="c-amber">Người dùng quyết định.</span></h2>
