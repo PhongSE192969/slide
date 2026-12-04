@@ -1272,7 +1272,7 @@
   <main class="stage" id="stage">
 
     <!-- ==================== 01 COVER ==================== -->
-    <section class="slide s1 active" data-title="YouTube Script Harness" data-sub="Hệ thống AI hỗ trợ sản xuất video có kiểm chứng và phê duyệt của con người" data-notes="Em chào thầy cô và các bạn. Nhóm em giới thiệu YouTube Script Harness: dùng AI để làm video, nhưng có kiểm chứng, và người dùng luôn là người chốt.">
+    <section class="slide s1 active" data-title="YouTube Script Harness" data-sub="Hệ thống AI hỗ trợ sản xuất video có kiểm chứng và phê duyệt của con người" data-notes="Em chào thầy cô và các bạn. Nhóm em làm YouTube Script Harness: AI làm video có kiểm chứng, người dùng chốt.">
       <div class="s1h">
         <div class="s1copy">
           <div class="slate anim-item">
@@ -1306,7 +1306,7 @@
     </section>
 
     <!-- ==================== 02 HARNESS LÀ GÌ ==================== -->
-    <section class="slide" data-title="Harness là gì?" data-sub="Model sinh câu trả lời; harness tổ chức và kiểm soát cách model làm việc" data-notes="Harness là gì? Thầy cô hình dung AI như một nhân viên mới: viết rất nhanh nhưng hay ẩu. Bảo làm video tin công nghệ, nó viết luôn, số liệu không có nguồn, rồi tự báo xong. Harness là quy trình bắt nhân viên đó làm cho đúng: khi nào được viết, khi nào phải dừng chờ duyệt.">
+    <section class="slide" data-title="Harness là gì?" data-sub="Model sinh câu trả lời; harness tổ chức và kiểm soát cách model làm việc" data-notes="Harness là gì? Hình dung AI như nhân viên mới: viết rất nhanh nhưng hay ẩu. Bảo làm video, nó viết luôn, số liệu không nguồn, rồi tự báo xong. Harness là quy trình bắt nó làm cho đúng.">
       <header class="head anim-item">
         <span class="kicker">01 · Khái niệm</span>
         <h2 class="hx">Model biết viết. <span class="grad-text">Harness bắt nó làm đúng quy trình.</span></h2>
@@ -1341,7 +1341,7 @@
     </section>
 
     <!-- ==================== 03 HAI LỚP HARNESS ==================== -->
-    <section class="slide" data-title="Hai lớp harness" data-sub="DeepSeek Harness là nền tảng chạy agent; YouTube Script Harness là harness nghiệp vụ dạng plugin" data-notes="Hệ thống có hai lớp. DeepSeek Harness lo phần chat và gọi công cụ. Phần nhóm em làm gắn vào như một plugin, web và dòng lệnh cũng dùng chung lõi này.">
+    <section class="slide" data-title="Hai lớp harness" data-sub="DeepSeek Harness là nền tảng chạy agent; YouTube Script Harness là harness nghiệp vụ dạng plugin" data-notes="Hai lớp: DeepSeek Harness lo chat và gọi công cụ, phần nhóm em gắn vào như plugin.">
       <header class="head anim-item">
         <span class="kicker">02 · Hai lớp</span>
         <h2 class="hx">Nền tảng chạy agent. <span class="grad-text">Bên trong là harness nghiệp vụ.</span></h2>
@@ -1378,7 +1378,7 @@
     </section>
 
     <!-- ==================== 04 KIẾN TRÚC 4 LỚP ==================== -->
-    <section class="slide" data-title="Kiến trúc 4 lớp" data-sub="Logic nghiệp vụ nằm ở lớp điều phối, không nằm trong system prompt" data-notes="Mấu chốt nằm ở lớp điều phối: prompt chỉ dặn AI nên làm gì, còn có được đi tiếp hay không là do code quyết định.">
+    <section class="slide" data-title="Kiến trúc 4 lớp" data-sub="Logic nghiệp vụ nằm ở lớp điều phối, không nằm trong system prompt" data-notes="Mấu chốt là: prompt chỉ dặn AI làm gì, còn được đi tiếp hay không là do code quyết định.">
       <header class="head anim-item">
         <span class="kicker">03 · Kiến trúc</span>
         <h2 class="hx">4 lớp. <span class="grad-text">Luật nằm ở lớp điều phối.</span></h2>
@@ -1397,7 +1397,7 @@
     </section>
 
     <!-- ==================== 05 LUỒNG 6 BƯỚC ==================== -->
-    <section class="slide" data-title="Luồng xử lý 6 bước" data-sub="Ba điểm dừng: thiếu góc nhìn, duyệt dàn ý, duyệt cuối" data-notes="Quy trình có sáu bước, từ nhận yêu cầu tới xuất video. Hai ô màu vàng là hai chỗ AI bắt buộc phải dừng, chờ người dùng duyệt.">
+    <section class="slide" data-title="Luồng xử lý 6 bước" data-sub="Ba điểm dừng: thiếu góc nhìn, duyệt dàn ý, duyệt cuối" data-notes="Quy trình sáu bước. Hai ô vàng là hai chỗ AI bắt buộc dừng chờ người duyệt.">
       <header class="head anim-item">
         <span class="kicker">04 · Luồng xử lý</span>
         <h2 class="hx">6 bước. <span class="c-amber">AI không tự đi qua cổng.</span></h2>
@@ -1418,7 +1418,7 @@
     </section>
 
     <!-- ==================== 06 BƯỚC 1–2 ==================== -->
-    <section class="slide" data-title="Bước 1–2: Brief và nguồn" data-sub="Thiếu creatorAngle thì dừng; mục chỉ có đoạn giới thiệu ngắn bị loại" data-notes="Chưa rõ góc nhìn của người làm video thì hệ thống hỏi lại, chưa cho viết. Tin lấy từ GitHub và các trang web, nguồn nào sơ sài thì bị loại.">
+    <section class="slide" data-title="Bước 1–2: Brief và nguồn" data-sub="Thiếu creatorAngle thì dừng; mục chỉ có đoạn giới thiệu ngắn bị loại" data-notes="Chưa rõ góc nhìn của người làm video thì hệ thống hỏi lại, chưa cho viết. Nguồn sơ sài thì bị loại.">
       <header class="head anim-item">
         <span class="kicker">05 · Bước 1–2</span>
         <h2 class="hx">Chưa đủ thông tin thì <span class="c-amber">chưa được viết.</span></h2>
@@ -1450,7 +1450,7 @@
     </section>
 
     <!-- ==================== 07 BƯỚC 3–4 ==================== -->
-    <section class="slide" data-title="Bước 3–4: Dàn ý, viết, kiểm chứng" data-sub="Duyệt dàn ý rồi mới viết; code đối chiếu lại kết quả của Verifier" data-notes="Dàn ý được duyệt xong thì AI mới viết. Viết xong, AI tự đối chiếu với nguồn, rồi code kiểm tra lại: nguồn có thật không, câu trích có khớp không.">
+    <section class="slide" data-title="Bước 3–4: Dàn ý, viết, kiểm chứng" data-sub="Duyệt dàn ý rồi mới viết; code đối chiếu lại kết quả của Verifier" data-notes="Dàn ý được duyệt rồi AI mới viết. Viết xong nó tự đối chiếu nguồn, code kiểm lại lần nữa.">
       <header class="head anim-item">
         <span class="kicker">06 · Bước 3–4</span>
         <h2 class="hx">AI viết và tự kiểm. <span class="grad-text">Code kiểm lại lần nữa.</span></h2>
@@ -1487,7 +1487,7 @@
     </section>
 
     <!-- ==================== 08 STATE MACHINE (reuse) ==================== -->
-    <section class="slide" data-title="Máy trạng thái" data-sub="Bấm vào từng trạng thái để xem nó được phép đi tới đâu" data-notes="Thứ tự này khóa bằng máy trạng thái, không có đường tắt nào tới bước xuất file.">
+    <section class="slide" data-title="Máy trạng thái" data-sub="Bấm vào từng trạng thái để xem nó được phép đi tới đâu" data-notes="Thứ tự này khóa bằng máy trạng thái, không có đường tắt tới bước xuất file.">
       <header class="head anim-item">
         <span class="kicker">07 · Điều phối bằng code</span>
         <h2 class="hx">Máy trạng thái: <span class="c-amber">không có đường tắt.</span></h2>
@@ -1503,7 +1503,7 @@
     </section>
 
     <!-- ==================== 09 BƯỚC 5 DUYỆT CUỐI + XUẤT ==================== -->
-    <section class="slide" data-title="Bước 5–6: Duyệt cuối và xuất tài liệu" data-sub="AI không được tự tạo quyết định thay người dùng" data-notes="Đến duyệt cuối, câu nào thiếu bằng chứng thì người dùng chọn sửa, hoặc giữ kèm lý do. AI không được quyết thay. Duyệt xong mới xuất bốn file: kịch bản, bằng chứng, thông tin đăng YouTube và báo cáo.">
+    <section class="slide" data-title="Bước 5–6: Duyệt cuối và xuất tài liệu" data-sub="AI không được tự tạo quyết định thay người dùng" data-notes="Câu nào thiếu bằng chứng thì người dùng sửa hoặc giữ kèm lý do. AI không quyết thay.">
       <header class="head anim-item">
         <span class="kicker">08 · Bước 5–6</span>
         <h2 class="hx">Người dùng chốt. <span class="grad-text">Rồi mới xuất.</span></h2>
@@ -1529,7 +1529,7 @@
     </section>
 
     <!-- ==================== 10 MEDIA ==================== -->
-    <section class="slide" data-title="Bước 6: Dựng video" data-sub="Ảnh 9Router + giọng Windows TTS, FFmpeg ghép ra MP4 + SRT + manifest" data-notes="Sau đó hệ thống lấy ảnh minh họa, tạo giọng đọc, rồi dùng FFmpeg ghép thành video có phụ đề.">
+    <section class="slide" data-title="Bước 6: Dựng video" data-sub="Ảnh 9Router + giọng Windows TTS, FFmpeg ghép ra MP4 + SRT + manifest" data-notes="Duyệt xong mới xuất file, ghép thành video có phụ đề.">
       <header class="head anim-item">
         <span class="kicker">09 · Media</span>
         <h2 class="hx">Ảnh + giọng đọc. <span class="grad-text">FFmpeg ghép thành video.</span></h2>
@@ -1559,7 +1559,7 @@
     </section>
 
     <!-- ==================== 11 CƠ CHẾ KIỂM SOÁT ==================== -->
-    <section class="slide" data-title="8 cơ chế kiểm soát" data-sub="Điểm khác giữa harness và một chatbot thông thường" data-notes="Đây là tám cơ chế kiểm soát, ví dụ giới hạn số lần gọi AI để đỡ tốn tiền. Đây là chỗ khác giữa harness và chatbot thông thường.">
+    <section class="slide" data-title="8 cơ chế kiểm soát" data-sub="Điểm khác giữa harness và một chatbot thông thường" data-notes="Đây là tám cơ chế kiểm soát, chỗ khác giữa harness và chatbot thường.">
       <header class="head anim-item">
         <span class="kicker">10 · Kiểm soát</span>
         <h2 class="hx">Chatbot trả lời. <span class="grad-text">Harness kiểm soát.</span></h2>
@@ -1577,7 +1577,7 @@
     </section>
 
     <!-- ==================== 12 VÍ DỤ HỦY DUYỆT ==================== -->
-    <section class="slide" data-title="Ví dụ: sửa sau khi đã duyệt" data-sub="Lần duyệt cũ tự mất hiệu lực; bản mới phải kiểm chứng và duyệt lại" data-notes="Ví dụ: đã duyệt mà sửa lại thì lần duyệt cũ mất hiệu lực, phải duyệt lại mới được xuất. Tuy vậy, hệ thống không hứa đúng tuyệt đối, nó giúp phát hiện lỗi sớm hơn.">
+    <section class="slide" data-title="Ví dụ: sửa sau khi đã duyệt" data-sub="Lần duyệt cũ tự mất hiệu lực; bản mới phải kiểm chứng và duyệt lại" data-notes="Ví dụ: đã duyệt mà sửa lại thì duyệt cũ mất hiệu lực, phải duyệt lại. Hệ thống không hứa đúng tuyệt đối, chỉ giúp phát hiện lỗi sớm.">
       <header class="head anim-item">
         <span class="kicker">11 · Ví dụ</span>
         <h2 class="hx">Sửa sau khi duyệt? <span class="c-rose">Duyệt cũ mất hiệu lực.</span></h2>
@@ -1597,7 +1597,7 @@
     </section>
 
     <!-- ==================== 13 KẾT ==================== -->
-    <section class="slide" data-title="Tổng kết" data-sub="AI suy luận và tạo nội dung; code kiểm soát; người dùng quyết định" data-notes="Tóm lại: AI lo viết, code lo kiểm soát, còn người dùng là người quyết định. Em cảm ơn thầy cô và các bạn đã lắng nghe.">
+    <section class="slide" data-title="Tổng kết" data-sub="AI suy luận và tạo nội dung; code kiểm soát; người dùng quyết định" data-notes="Tóm lại: AI viết, code kiểm soát, người dùng quyết định. Em cảm ơn.">
       <div class="end">
         <span class="kicker anim-item">12 · Tổng kết</span>
         <h2 class="anim-item">AI tạo nội dung.<br/><span class="grad-text">Code kiểm soát.</span> <span class="c-amber">Người dùng quyết định.</span></h2>
